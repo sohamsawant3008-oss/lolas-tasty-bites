@@ -1,34 +1,5 @@
 (function () {
-  // 1. Hero Chocolate Drips & Sparkles Animation
-  var hero = document.getElementById('top'),
-      box = document.createElement('div'),
-      i;
-  box.className = 'drips';
-
-  for (i = 0; i < 14; i++) {
-    var d = document.createElement('div');
-    d.className = 'drip';
-    d.style.left = (i * 7.2 + 1) + '%';
-    d.style.width = (3 + Math.random() * 3) + '%';
-    d.style.animationDuration = (4 + Math.random() * 4) + 's';
-    d.style.animationDelay = (-Math.random() * 6) + 's';
-    box.appendChild(d);
-  }
-  hero.insertBefore(box, hero.firstChild);
-
-  for (i = 0; i < 12; i++) {
-    var s = document.createElement('span');
-    s.className = 'sp';
-    s.textContent = i % 3 ? '✦' : '♥';
-    s.style.left = (Math.random() * 94) + '%';
-    s.style.top = (18 + Math.random() * 60) + '%';
-    s.style.fontSize = (0.8 + Math.random() * 1.1) + 'rem';
-    s.style.animationDuration = (2.5 + Math.random() * 3) + 's';
-    s.style.animationDelay = (-Math.random() * 4) + 's';
-    hero.appendChild(s);
-  }
-
-  // 2. Store & Payment Configuration
+  // Store & Payment Configuration
   // ENTER YOUR GOOGLE PAY UPI ID BELOW (e.g., 'ruchikasawant@okicici')
   var PHONE = '919082140282',
       // Real UPI ID for payments
@@ -276,9 +247,13 @@
   var tabs = document.querySelectorAll('.tab');
   tabs.forEach(function (t) {
     t.addEventListener('click', function () {
-      tabs.forEach(function (x) { x.classList.remove('on'); });
+      tabs.forEach(function (x) {
+        x.classList.remove('on');
+        x.setAttribute('aria-selected', 'false');
+      });
       document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('on'); });
       t.classList.add('on');
+      t.setAttribute('aria-selected', 'true');
       document.getElementById(t.getAttribute('data-p')).classList.add('on');
     });
   });
