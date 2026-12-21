@@ -3,7 +3,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request, session
+from flask import Flask, Response, jsonify, render_template, request, session
 
 app = Flask(__name__, static_folder='static', template_folder='.')
 if os.environ.get('FLASK_ENV') == 'production':
@@ -16,6 +16,7 @@ app.config['SESSION_COOKIE_SECURE'] = os.environ.get('FLASK_ENV') == 'production
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 DB_PATH = Path(__file__).with_name('orders.db')
 ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'lolas123')
+SITE_URL = 'https://lolas-tasty-bites.onrender.com'
 
 
 def get_db_connection():
@@ -50,7 +51,26 @@ def init_db():
 
 @app.route('/')
 def index():
-    return render_template('index.html')
+    return render_template('index.html', site_url=SITE_URL)
+
+
+@app.route('/robots.txt')
+def robots_txt():
+    return Response(
+        f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n',
+        mimetype='text/plain',
+    )
+
+
+@app.route('/sitemap.xml')
+def sitemap_xml():
+    return Response(
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f'<url><loc>{SITE_URL}/</loc></url>'
+        '</urlset>',
+        mimetype='application/xml',
+    )
 
 
 @app.route('/health')
