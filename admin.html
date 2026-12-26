@@ -10,14 +10,15 @@
   <style>
     :root {
       color-scheme: light;
-      --espresso: #34251e;
-      --espresso-soft: #574237;
-      --paper: #faf7f1;
-      --card: #fffdf9;
-      --muted: #79685c;
-      --line: #e8dfd3;
-      --gold: #b99566;
-      --shadow: 0 18px 48px rgba(52, 37, 30, 0.09);
+      --espresso: #2b1a13;
+      --espresso-soft: #503526;
+      --paper: #f7f1e6;
+      --card: #fffcf5;
+      --muted: #715d4e;
+      --line: #e4d6bf;
+      --gold: #c7a052;
+      --gold-light: #e5cd99;
+      --shadow: 0 18px 48px rgba(43, 26, 19, 0.12);
     }
 
     * { box-sizing: border-box; }
@@ -26,7 +27,7 @@
       min-height: 100vh;
       margin: 0;
       background:
-        radial-gradient(ellipse at 10% 12%, rgba(201, 174, 133, 0.12), transparent 34rem),
+        radial-gradient(ellipse at 10% 12%, rgba(199, 160, 82, 0.14), transparent 34rem),
         var(--paper);
       color: var(--espresso);
       font: 400 1rem/1.6 'Jost', system-ui, sans-serif;
@@ -44,8 +45,8 @@
       justify-content: space-between;
       gap: 20px;
       padding: 12px max(5vw, calc((100vw - 1320px) / 2));
-      border-bottom: 1px solid rgba(120, 94, 70, 0.14);
-      background: rgba(250, 247, 241, 0.94);
+      border-bottom: 1px solid rgba(156, 115, 56, 0.18);
+      background: rgba(247, 241, 230, 0.94);
     }
 
     .admin-brand {
@@ -99,7 +100,7 @@
 
     .eyebrow {
       margin: 0 0 10px;
-      color: #97734e;
+      color: #8f6a32;
       font-size: 0.7rem;
       font-weight: 600;
       letter-spacing: 0.2em;
@@ -163,9 +164,9 @@
       width: 100%;
       min-height: 48px;
       padding: 11px 13px;
-      border: 1px solid #d9cfc1;
+      border: 1px solid #d6c8ae;
       border-radius: 2px;
-      background: #fff;
+      background: var(--card);
       color: var(--espresso);
     }
 
@@ -173,14 +174,14 @@
     select:focus {
       border-color: var(--gold);
       outline: 0;
-      box-shadow: 0 0 0 3px rgba(185, 149, 102, 0.17);
+      box-shadow: 0 0 0 3px rgba(199, 160, 82, 0.2);
     }
 
     .login button,
     .logout-btn {
       border: 1px solid var(--espresso);
       background: var(--espresso);
-      color: #fffaf3;
+      color: #fffcf5;
       cursor: pointer;
       font-weight: 600;
       transition: background 0.2s, transform 0.2s;
@@ -238,7 +239,7 @@
 
     th, td {
       padding: 13px 12px;
-      border-bottom: 1px solid #eee8df;
+      border-bottom: 1px solid #e9dfcc;
       text-align: left;
       vertical-align: top;
     }
@@ -246,8 +247,8 @@
     th {
       position: sticky;
       top: 0;
-      background: #f2ece2;
-      color: #685344;
+      background: #f0e7d4;
+      color: #503526;
       font-size: 0.67rem;
       font-weight: 600;
       letter-spacing: 0.1em;
@@ -255,14 +256,14 @@
       white-space: nowrap;
     }
 
-    tbody tr:hover { background: #fcf8f2; }
+    tbody tr:hover { background: #f8f2e6; }
 
     td select {
       min-width: 150px;
       padding: 8px 10px;
-      border: 1px solid #d9cfc1;
+      border: 1px solid #d6c8ae;
       border-radius: 2px;
-      background: #fffdf9;
+      background: var(--card);
       color: var(--espresso);
     }
 
@@ -281,10 +282,10 @@
       z-index: 20;
       max-width: min(420px, calc(100vw - 32px));
       padding: 12px 18px;
-      border: 1px solid rgba(226, 199, 160, 0.4);
+      border: 1px solid rgba(229, 205, 153, 0.5);
       background: var(--espresso);
       box-shadow: var(--shadow);
-      color: #fffaf3;
+      color: #fffcf5;
       opacity: 0;
       pointer-events: none;
       transform: translateY(10px);
