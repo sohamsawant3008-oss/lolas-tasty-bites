@@ -2601,3 +2601,68 @@ body {
   .story-section { padding: 48px 20px; }
   .story-photo { box-shadow: 10px 10px 0 #4d2814; }
 }
+
+.shop-section {
+  border-bottom: 1px solid rgba(215, 166, 78, 0.28);
+  background:
+    radial-gradient(ellipse at 14% 12%, rgba(215, 166, 78, 0.12), transparent 36%),
+    linear-gradient(115deg, rgba(43, 19, 9, 0.94), rgba(57, 25, 11, 0.9)),
+    url("images/chocolate-truffles.webp") center 42% / cover;
+}
+
+.menu-section {
+  border-top: 1px solid rgba(215, 166, 78, 0.24);
+  border-bottom: 1px solid rgba(215, 166, 78, 0.24);
+  background:
+    radial-gradient(ellipse at 85% 18%, rgba(215, 166, 78, 0.1), transparent 38%),
+    linear-gradient(120deg, rgba(43, 19, 9, 0.93), rgba(55, 24, 10, 0.91)),
+    url("images/chocolate-bars.webp") center / cover;
+}
+
+.story-section {
+  border-top: 1px solid rgba(215, 166, 78, 0.24);
+  border-bottom: 1px solid rgba(215, 166, 78, 0.24);
+  background:
+    radial-gradient(ellipse at 10% 50%, rgba(215, 166, 78, 0.1), transparent 42%),
+    linear-gradient(120deg, #2b1309, #3a1a0b 52%, #2b1309);
+}
+
+.reviews-section {
+  border-bottom: 1px solid rgba(215, 166, 78, 0.24);
+  background:
+    radial-gradient(ellipse at 86% 20%, rgba(215, 166, 78, 0.1), transparent 38%),
+    linear-gradient(115deg, rgba(43, 19, 9, 0.94), rgba(53, 25, 13, 0.9)),
+    url("images/chocolate-selection.webp") center / cover;
+}
+
+.contact-section {
+  border-top: 1px solid rgba(215, 166, 78, 0.24);
+  background:
+    radial-gradient(ellipse at 12% 16%, rgba(215, 166, 78, 0.1), transparent 38%),
+    linear-gradient(115deg, rgba(43, 19, 9, 0.94), rgba(53, 25, 13, 0.9)),
+    url("images/gift-hampers.webp") center 48% / cover;
+}
+
+.product-card {
+  background: linear-gradient(145deg, #4a2715, #32170c 78%);
+  box-shadow: 0 10px 28px rgba(15, 7, 3, 0.3);
+}
+
+.product-card:hover {
+  box-shadow: 0 16px 34px rgba(15, 7, 3, 0.42), 0 0 0 1px rgba(240, 202, 125, 0.35);
+}
+
+.product-card > img { border-bottom: 1px solid rgba(215, 166, 78, 0.5); }
+
+.panel,
+.review-card,
+.review-form,
+.contact-grid a {
+  background: linear-gradient(145deg, #4a2715, #32170c 82%);
+  box-shadow: 0 12px 30px rgba(15, 7, 3, 0.28);
+}
+
+.panel { border-color: rgba(215, 166, 78, 0.45); }
+.contact-grid a { border-color: rgba(215, 166, 78, 0.48); }
+.contact-grid a:hover { background: linear-gradient(145deg, #593019, #3b1b0c 82%); }
+.drawer { background: linear-gradient(145deg, #432211, #2b1309 80%); }
