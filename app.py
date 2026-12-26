@@ -45,6 +45,17 @@ def init_db():
         )
         """
     )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS reviews (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+            review TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
     conn.commit()
     conn.close()
 
@@ -68,6 +79,70 @@ def sitemap_xml():
 @app.route('/health')
 def health():
     return jsonify({'status': 'ok'}), 200
+
+
+@app.route('/api/reviews', methods=['GET'])
+def get_reviews():
+    conn = get_db_connection()
+    stats = conn.execute(
+        'SELECT COUNT(*) AS count, AVG(rating) AS average_rating FROM reviews'
+    ).fetchone()
+    rows = conn.execute(
+        'SELECT id, name, rating, review, created_at FROM reviews ORDER BY id DESC LIMIT 6'
+    ).fetchall()
+    conn.close()
+
+    return jsonify({
+        'count': stats['count'],
+        'average_rating': round(stats['average_rating'] or 0, 1),
+        'reviews': [dict(row) for row in rows],
+    })
+
+
+@app.route('/api/reviews', methods=['POST'])
+def create_review():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'Submit the review as a JSON object.'}), 400
+
+    name = data.get('name')
+    review = data.get('review')
+    rating = data.get('rating')
+    if not isinstance(name, str) or not isinstance(review, str):
+        return jsonify({'error': 'Name and review text are required.'}), 400
+
+    name = name.strip()
+    review = review.strip()
+    if not name or len(name) > 60:
+        return jsonify({'error': 'Name must be between 1 and 60 characters.'}), 400
+    if not review or len(review) > 500:
+        return jsonify({'error': 'Review must be between 1 and 500 characters.'}), 400
+    if isinstance(rating, bool) or not isinstance(rating, int) or not 1 <= rating <= 5:
+        return jsonify({'error': 'Rating must be a whole number from 1 to 5.'}), 400
+
+    conn = get_db_connection()
+    cursor = conn.execute(
+        'INSERT INTO reviews (name, rating, review) VALUES (?, ?, ?)',
+        (name, rating, review),
+    )
+    row = conn.execute(
+        'SELECT id, name, rating, review, created_at FROM reviews WHERE id = ?',
+        (cursor.lastrowid,),
+    ).fetchone()
+    stats = conn.execute(
+        'SELECT COUNT(*) AS count, AVG(rating) AS average_rating FROM reviews'
+    ).fetchone()
+    conn.commit()
+    conn.close()
+
+    return jsonify({
+        'success': True,
+        'review': dict(row),
+        'summary': {
+            'count': stats['count'],
+            'average_rating': round(stats['average_rating'] or 0, 1),
+        },
+    }), 201
 
 
 @app.route('/admin')

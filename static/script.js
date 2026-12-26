@@ -248,6 +248,108 @@
     });
   });
 
+  var reviewForm = $('review-form');
+  if (reviewForm) {
+    var reviewList = $('review-list'),
+        reviewSummary = $('review-summary'),
+        reviewStatus = $('review-status'),
+        reviewSubmit = $('review-submit');
+
+    function updateReviewSummary(summary) {
+      var count = Number(summary.count);
+      reviewSummary.textContent = count
+        ? Number(summary.average_rating).toFixed(1) + ' out of 5 · ' + count + (count === 1 ? ' review' : ' reviews')
+        : 'No reviews yet';
+    }
+
+    function createReviewCard(review) {
+      var card = document.createElement('article'),
+          stars = document.createElement('p'),
+          quote = document.createElement('p'),
+          author = document.createElement('p');
+      card.className = 'review-card';
+      stars.className = 'review-stars';
+      stars.setAttribute('role', 'img');
+      stars.setAttribute('aria-label', review.rating + ' out of 5 stars');
+      stars.textContent = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+      quote.className = 'review-quote';
+      quote.textContent = review.review;
+      author.className = 'review-author';
+      author.textContent = review.name;
+      card.appendChild(stars);
+      card.appendChild(quote);
+      card.appendChild(author);
+      return card;
+    }
+
+    async function loadReviews() {
+      try {
+        var response = await fetch('/api/reviews');
+        var result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || 'Unable to load reviews.');
+        }
+        reviewList.replaceChildren();
+        if (!result.reviews.length) {
+          var empty = document.createElement('p');
+          empty.className = 'review-empty';
+          empty.textContent = 'No reviews yet. Be the first to share your experience.';
+          reviewList.appendChild(empty);
+        } else {
+          result.reviews.forEach(function (review) {
+            reviewList.appendChild(createReviewCard(review));
+          });
+        }
+        updateReviewSummary(result);
+      } catch (error) {
+        console.error('Reviews could not be loaded:', error);
+        reviewList.textContent = 'Reviews could not be loaded right now. Please try again later.';
+        reviewSummary.textContent = 'Reviews temporarily unavailable';
+      }
+    }
+
+    reviewForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      reviewStatus.textContent = '';
+      reviewSubmit.disabled = true;
+      reviewSubmit.textContent = 'Publishing...';
+
+      try {
+        var response = await fetch('/api/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: $('review-name').value.trim(),
+            rating: Number(reviewForm.elements.rating.value),
+            review: $('review-text').value.trim()
+          })
+        });
+        var result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || 'Unable to publish your review.');
+        }
+
+        var empty = reviewList.querySelector('.review-empty');
+        if (empty) empty.remove();
+        reviewList.prepend(createReviewCard(result.review));
+        while (reviewList.children.length > 6) {
+          reviewList.lastElementChild.remove();
+        }
+        updateReviewSummary(result.summary);
+        reviewForm.reset();
+        reviewStatus.textContent = 'Thank you! Your review is now published.';
+      } catch (error) {
+        console.error('Review submission failed:', error);
+        reviewStatus.textContent = error.message || 'Your review could not be submitted. Please try again.';
+      } finally {
+        reviewSubmit.disabled = false;
+        reviewSubmit.textContent = 'Publish review';
+      }
+    });
+
+    loadReviews();
+  }
+
   var els = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {

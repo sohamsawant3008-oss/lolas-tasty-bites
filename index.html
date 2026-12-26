@@ -43,6 +43,7 @@
     <a href="#treats">Collections</a>
     <a href="#menu">Menu</a>
     <a href="#hampers">Gifting</a>
+    <a href="#reviews">Reviews</a>
   </nav>
   <a class="btn header-cta" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
 </header>
@@ -161,6 +162,45 @@
       <h2>Make their day a little sweeter.</h2>
       <p>Our chocolate hampers are made to order and perfect for birthdays, celebrations or just because. Tell us what you have in mind and we’ll help you choose.</p>
       <a class="btn" href="https://wa.me/919082140282?text=Hi%20Ruchika%2C%20I%27d%20love%20to%20ask%20about%20a%20chocolate%20hamper." target="_blank" rel="noopener">Ask about a hamper <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  <section class="reviews-section" id="reviews">
+    <div class="section-heading reveal">
+      <p class="eyebrow">A LITTLE LOVE GOES A LONG WAY</p>
+      <h2>Share your chocolate moment</h2>
+      <p>Have you tried our chocolates? Tell us what you think.</p>
+      <p class="review-summary" id="review-summary" aria-live="polite">Loading reviews...</p>
+    </div>
+    <div class="reviews-layout">
+      <div class="review-list" id="review-list" aria-live="polite">
+        <p class="review-empty">Loading customer reviews...</p>
+      </div>
+      <form class="review-form" id="review-form">
+        <h3>Leave a review</h3>
+        <label for="review-name">Your name</label>
+        <input id="review-name" name="name" type="text" maxlength="60" autocomplete="name" required>
+        <fieldset class="rating-fieldset">
+          <legend>Your rating</legend>
+          <div class="rating-options">
+            <input id="rating-5" name="rating" type="radio" value="5" required>
+            <label for="rating-5" aria-label="5 stars">★</label>
+            <input id="rating-4" name="rating" type="radio" value="4">
+            <label for="rating-4" aria-label="4 stars">★</label>
+            <input id="rating-3" name="rating" type="radio" value="3">
+            <label for="rating-3" aria-label="3 stars">★</label>
+            <input id="rating-2" name="rating" type="radio" value="2">
+            <label for="rating-2" aria-label="2 stars">★</label>
+            <input id="rating-1" name="rating" type="radio" value="1">
+            <label for="rating-1" aria-label="1 star">★</label>
+          </div>
+        </fieldset>
+        <label for="review-text">Your review</label>
+        <textarea id="review-text" name="review" rows="4" maxlength="500" required></textarea>
+        <button class="review-submit" id="review-submit" type="submit">Publish review</button>
+        <p class="review-note">Reviews are published immediately.</p>
+        <p class="review-status" id="review-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
