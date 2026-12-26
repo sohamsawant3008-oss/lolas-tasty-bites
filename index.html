@@ -31,85 +31,104 @@
 </head>
 <body>
 
-<div class="topline">
-  <span>Handmade chocolates, made with love in Mumbai</span>
-  <a href="tel:+919594874752">Call us <strong>+91 95948 74752</strong></a>
-</div>
 <header class="site-header">
   <a class="logo" href="#top" aria-label="Lola's Tasty Bites home">
-    <span class="logo-mark">L</span>
-    <span class="logo-type">Lola’s Tasty Bites<small>HOMEMADE CHOCOLATES</small></span>
+    <span class="logo-type">Lola’s<br>Tasty Bites</span>
+    <span class="brand-heart" aria-hidden="true">♡</span>
   </a>
   <nav aria-label="Main navigation">
-    <a href="#story">Our Story</a>
-    <a href="#treats">Collections</a>
-    <a href="#menu">Menu</a>
-    <a href="#hampers">Gifting</a>
-    <a href="#reviews">Reviews</a>
+    <a class="nav-active" href="#top">Home</a>
+    <a href="#shop">Shop</a>
+    <a href="#story">About</a>
+    <a class="whatsapp-link" href="https://wa.me/919082140282" target="_blank" rel="noopener">Order on WhatsApp <span aria-hidden="true">◉</span></a>
   </nav>
-  <a class="btn header-cta" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
+  <button class="fab" id="fab" type="button" aria-label="Open shopping cart, cart is empty">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+    <span class="cart-count" id="cn">0</span>
+    <span class="sr-only" id="ct" aria-hidden="true">₹0</span>
+  </button>
 </header>
 
 <main>
   <section class="hero landing-hero" id="top">
+    <div class="hero-visual" aria-hidden="true">
+      <img src="{{ url_for('static', filename='images/chocolate-truffles.webp') }}" alt="" fetchpriority="high">
+    </div>
     <div class="hero-copy">
-      <p class="eyebrow">SMALL BATCH · HANDMADE IN MUMBAI</p>
-      <h1>Little moments.<br>Made <em>sweeter.</em></h1>
-      <p class="hero-intro">Chocolate made by hand, shared with love. Find a new favourite or send a thoughtful little gift.</p>
+      <p class="eyebrow"><span aria-hidden="true"></span> HANDCRAFTED CHOCOLATES <span aria-hidden="true"></span></p>
+      <h1>Lola’s Tasty Bites</h1>
+      <p class="hero-script">Made with love, dipped in chocolate. <span aria-hidden="true">♡</span></p>
+      <p class="hero-intro">Premium homemade chocolates <span>·</span> Freshly made <span>·</span> Just for you</p>
       <div class="hero-actions">
-        <a class="btn" href="#menu">Explore the menu <span aria-hidden="true">→</span></a>
-        <a class="text-link" href="#treats">Discover our chocolates <span aria-hidden="true">↓</span></a>
+        <a class="btn" href="#shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6"/></svg> Shop now <span aria-hidden="true">→</span></a>
       </div>
-      <div class="hero-note"><span class="note-heart">♥</span><span>Made fresh in small batches<br><strong>Thoughtful treats for every occasion</strong></span></div>
-    </div>
-    <div class="hero-visual">
-      <img src="{{ url_for('static', filename='images/chocolate-truffles.webp') }}" alt="Handmade chocolate truffles and rich chocolate bites" fetchpriority="high">
-      <div class="photo-caption"><span>MADE WITH LOVE</span><span>♡</span></div>
-    </div>
-    <div class="hero-index" aria-hidden="true">01 <span></span> HANDCRAFTED</div>
-  </section>
-
-  <section class="story-section" id="story">
-    <div class="story-photo reveal">
-      <img src="{{ url_for('static', filename='images/chocolate-bars.webp') }}" alt="Colorfully wrapped chocolate treats prepared for gifting" loading="lazy">
-      <span class="photo-stamp">A LITTLE<br>HAPPINESS<br>IN EVERY BITE</span>
-    </div>
-    <div class="story-copy reveal">
-      <p class="eyebrow">A LITTLE ABOUT US</p>
-      <h2>Made by hand.<br>Made to make you smile.</h2>
-      <p>Hi, I’m Ruchika. At Lola’s Tasty Bites, every chocolate is handmade in small batches with care, good ingredients and a little extra love.</p>
-      <p>From a sweet treat for yourself to a box made for someone special, there’s always a reason to share something delicious.</p>
-      <a class="text-link" href="#contact">Say hello to Ruchika <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
-  <section class="collection-section" id="treats">
+  <section class="collection-section shop-section" id="shop">
     <div class="section-heading reveal">
-      <p class="eyebrow">A BOX FULL OF JOY</p>
-      <h2>Something sweet for every occasion</h2>
-      <p>Little handmade treats to share, celebrate and savour.</p>
+      <p class="eyebrow">MADE FRESH IN SMALL BATCHES</p>
+      <h2>Our Chocolates</h2>
+      <p>A little bit of happiness in every piece <span aria-hidden="true">♡</span></p>
     </div>
-    <div class="collection-grid">
-      <a class="collection-card reveal" href="#menu">
+    <div class="product-grid">
+      <article class="product-card reveal">
+        <img src="{{ url_for('static', filename='images/chocolate-truffles.webp') }}" alt="Handmade chocolate truffles coated in cocoa" loading="lazy">
+        <div class="product-info">
+          <p class="product-category">HANDMADE CLASSIC</p>
+          <h3>Plain Chocolate</h3>
+          <p>Classic homemade chocolate, crafted fresh in small batches.</p>
+          <p class="product-price">₹10 <span>/ piece</span></p>
+          <button class="product-add" type="button" data-cart-item="Plain Chocolate (per piece)" data-cart-price="10">Add to Cart</button>
+        </div>
+      </article>
+      <article class="product-card reveal">
         <img src="{{ url_for('static', filename='images/chocolate-selection.webp') }}" alt="Heart-shaped handmade chocolates" loading="lazy">
-        <span class="collection-caption"><small>MADE FRESH</small><strong>Homemade Chocolates</strong><span>Find your new favourite ↗</span></span>
-      </a>
-      <a class="collection-card reveal" href="#menu">
-        <img src="{{ url_for('static', filename='images/festive-chocolates.webp') }}" alt="A festive box of handmade chocolate treats" loading="lazy">
-        <span class="collection-caption"><small>MADE TO CELEBRATE</small><strong>Festive Favourites</strong><span>A little joy for your occasion ↗</span></span>
-      </a>
-      <a class="collection-card reveal" href="#hampers">
-        <img src="{{ url_for('static', filename='images/gift-hampers.webp') }}" alt="Hand-decorated chocolate gifts and hampers" loading="lazy">
-        <span class="collection-caption"><small>GIVE A LITTLE LOVE</small><strong>Chocolate Hampers</strong><span>Thoughtful gifts, made to order ↗</span></span>
-      </a>
+        <div class="product-info">
+          <p class="product-category">A LITTLE TWIST</p>
+          <h3>Paan Chocolate</h3>
+          <p>A much-loved Indian flavour with a handmade chocolate twist.</p>
+          <p class="product-price">₹15 <span>/ piece</span></p>
+          <button class="product-add" type="button" data-cart-item="Paan Chocolate (per piece)" data-cart-price="15">Add to Cart</button>
+        </div>
+      </article>
+      <article class="product-card reveal">
+        <img src="{{ url_for('static', filename='images/chocolate-bars.webp') }}" alt="Assorted homemade chocolate treats prepared for gifting" loading="lazy">
+        <div class="product-info">
+          <p class="product-category">MADE FOR GIFTING</p>
+          <h3>Chocolate Gift Hamper</h3>
+          <p>Thoughtfully packed handmade chocolates for celebrations.</p>
+          <p class="product-price">Made to order</p>
+          <a class="product-add" href="https://wa.me/919082140282?text=Hi%20Ruchika%2C%20I%27d%20love%20to%20ask%20about%20a%20chocolate%20gift%20hamper." target="_blank" rel="noopener">Ask about a hamper</a>
+        </div>
+      </article>
+      <article class="product-card reveal">
+        <img src="{{ url_for('static', filename='images/festive-chocolates.webp') }}" alt="A selection of handmade chocolates in a gift box" loading="lazy">
+        <div class="product-info">
+          <p class="product-category">MADE TO SHARE</p>
+          <h3>Plain Milk Chocolate Box</h3>
+          <p>A generous half-kilo box of smooth plain milk chocolates.</p>
+          <p class="product-price">₹600 <span>/ ½ kg</span></p>
+          <button class="product-add" type="button" data-cart-item="Plain Milk (½ kg)" data-cart-price="600">Add to Cart</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="benefits-section" aria-label="Why choose Lola's Tasty Bites">
+    <div class="benefits-list">
+      <div class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4C10 4 5 7 5 13c0 3 2 5 5 5 6 0 9-5 10-14Z"/><path d="M3 21c3-5 7-8 12-11"/></svg></span><span><strong>100% Homemade</strong><small>Made with love</small></span></div>
+      <div class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 10-9 10L3 12 12 2Z"/><path d="M3 12h18M12 2l4 10-4 10-4-10 4-10Z"/></svg></span><span><strong>Premium Quality</strong><small>Rich &amp; fresh</small></span></div>
+      <div class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9h18v12H3zM2 5h20v4H2zM12 5v16"/><path d="M12 5H7.5a2.5 2.5 0 1 1 2.5-2.5V5Zm0 0h4.5a2.5 2.5 0 1 0-2.5-2.5V5Z"/></svg></span><span><strong>Perfect for Gifting</strong><small>Spread happiness</small></span></div>
+      <div class="benefit"><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1-4a7.5 7.5 0 1 1 16-5.5Z"/><path d="M9 8.5c.3 2.6 2 4.3 4.6 4.7l1.2-1.2 2 1c-.2 1.5-1.2 2.1-2.6 1.8-3.4-.7-5.7-3-6.4-6.4-.3-1.4.3-2.4 1.8-2.6l1 2-1.2 1.2Z"/></svg></span><span><strong>Fast Ordering</strong><small>Via WhatsApp</small></span></div>
     </div>
   </section>
 
   <section class="menu-section" id="menu">
     <div class="section-heading reveal">
-      <p class="eyebrow">THE GOOD STUFF</p>
-      <h2>Our menu</h2>
-      <p>Choose a little treat or a box to share. Every order is made with care.</p>
+      <p class="eyebrow">FIND YOUR NEW FAVOURITE</p>
+      <h2>More handmade goodness</h2>
+      <p>Explore every flavour, bar and chocolate box.</p>
     </div>
     <div class="tabs reveal" role="tablist" aria-label="Chocolate menu categories">
       <button class="tab on" data-p="p1" role="tab" aria-selected="true">Chocolate Bites</button>
@@ -155,15 +174,17 @@
     </div>
   </section>
 
-  <section class="gift-section" id="hampers">
-    <div class="gift-photo reveal">
-      <img src="{{ url_for('static', filename='images/gift-hampers.webp') }}" alt="A selection of handcrafted chocolate gifts" loading="lazy">
+  <section class="story-section" id="story">
+    <div class="story-photo reveal">
+      <img src="{{ url_for('static', filename='images/gift-hampers.webp') }}" alt="Hand-decorated chocolate gifts and hampers" loading="lazy">
+      <span class="photo-stamp">MADE<br>WITH<br>LOVE</span>
     </div>
-    <div class="gift-copy reveal">
-      <p class="eyebrow">A THOUGHTFUL LITTLE SURPRISE</p>
-      <h2>Make their day a little sweeter.</h2>
-      <p>Our chocolate hampers are made to order and perfect for birthdays, celebrations or just because. Tell us what you have in mind and we’ll help you choose.</p>
-      <a class="btn" href="https://wa.me/919082140282?text=Hi%20Ruchika%2C%20I%27d%20love%20to%20ask%20about%20a%20chocolate%20hamper." target="_blank" rel="noopener">Ask about a hamper <span aria-hidden="true">↗</span></a>
+    <div class="story-copy reveal">
+      <p class="eyebrow">A LITTLE ABOUT US</p>
+      <h2>Made by hand.<br>Made to make you smile.</h2>
+      <p>Hi, I’m Ruchika. At Lola’s Tasty Bites, every chocolate is handmade in small batches with care, good ingredients and a little extra love.</p>
+      <p>From a sweet treat for yourself to a box made for someone special, there’s always a reason to share something delicious.</p>
+      <a class="text-link" href="#contact">Say hello to Ruchika <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
@@ -218,16 +239,30 @@
       <a href="https://www.instagram.com/lolas_tasty_bites" target="_blank" rel="noopener"><span class="contact-icon">◎</span><span><small>FOLLOW OUR KITCHEN</small><strong>@lolas_tasty_bites</strong></span><span class="contact-arrow">↗</span></a>
     </div>
   </section>
+
+  <section class="order-cta" id="hampers">
+    <div class="order-cta-copy">
+      <p class="eyebrow">A LITTLE SOMETHING SWEET</p>
+      <h2>Treat Yourself Today!</h2>
+      <p>Order now and enjoy the goodness of homemade chocolates.</p>
+      <a class="btn" href="https://wa.me/919082140282" target="_blank" rel="noopener"><span aria-hidden="true">◉</span> Order on WhatsApp <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
   <a class="footer-brand" href="#top">Lola’s Tasty Bites <span>♥</span></a>
+  <nav class="footer-nav" aria-label="Footer navigation">
+    <a href="#top">Home</a><span aria-hidden="true">|</span>
+    <a href="#shop">Shop</a><span aria-hidden="true">|</span>
+    <a href="#story">About</a><span aria-hidden="true">|</span>
+    <a href="#contact">Contact</a><span aria-hidden="true">|</span>
+    <a href="#reviews">Reviews</a>
+  </nav>
   <p>Handmade chocolates · Kandivali West, Mumbai</p>
   <span>© 2026 Lola’s Tasty Bites · Made fresh with love</span>
 </footer>
 
-<!-- Floating Cart Button & Toast -->
-<button class="fab" id="fab" aria-label="Open cart">🛒 <span id="cn">0</span> items · <span id="ct">₹0</span></button>
 <div class="toast" id="toast"></div>
 
 <!-- Checkout Drawer -->

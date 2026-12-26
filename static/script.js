@@ -71,6 +71,9 @@
     $('ct').textContent = '₹' + t;
     $('tt').textContent = '₹' + t;
     $('fab').classList.toggle('on', n > 0);
+    $('fab').setAttribute('aria-label', n
+      ? 'Open shopping cart, ' + n + (n === 1 ? ' item' : ' items') + ', total ₹' + t
+      : 'Open shopping cart, cart is empty');
     $('ck').style.display = n ? 'block' : 'none';
     $('ef').style.display = n ? 'none' : 'block';
 
@@ -135,6 +138,12 @@
         });
         r.appendChild(btn);
       }
+    });
+  });
+
+  document.querySelectorAll('[data-cart-item]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      add(button.getAttribute('data-cart-item'), num(button.getAttribute('data-cart-price')));
     });
   });
 
