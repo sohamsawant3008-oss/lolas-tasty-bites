@@ -155,6 +155,21 @@
     });
   });
 
+  var surpriseButton = $('surprise-me');
+  if (surpriseButton) {
+    surpriseButton.addEventListener('click', function () {
+      var options = document.querySelectorAll('.product-add[data-cart-item]'),
+          surpriseNote = $('surprise-note');
+      if (!options.length) {
+        surpriseNote.textContent = 'No chocolates are available to add right now.';
+        return;
+      }
+      var selected = options[Math.floor(Math.random() * options.length)];
+      surpriseNote.textContent = 'Added a surprise: ' + selected.getAttribute('data-cart-item') + '.';
+      selected.click();
+    });
+  }
+
   // 5. Drawer & Checkout Events
   $('fab').addEventListener('click', function () { $('ov').classList.add('on'); });
   $('cx').addEventListener('click', function () { $('ov').classList.remove('on'); });
