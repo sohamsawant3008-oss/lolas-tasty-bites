@@ -2692,3 +2692,134 @@ body {
 .contact-grid a { border-color: rgba(215, 166, 78, 0.48); }
 .contact-grid a:hover { background: linear-gradient(145deg, #593019, #3b1b0c 82%); }
 .drawer { background: linear-gradient(145deg, #432211, #2b1309 80%); }
+
+.shop-section {
+  background:
+    radial-gradient(ellipse at 14% 12%, rgba(215, 166, 78, 0.1), transparent 36%),
+    linear-gradient(115deg, rgba(43, 19, 9, 0.95), rgba(57, 25, 11, 0.94)),
+    url("images/chocolate-truffles.webp") center 42% / cover;
+}
+
+.menu-section {
+  background:
+    radial-gradient(ellipse at 85% 18%, rgba(215, 166, 78, 0.09), transparent 38%),
+    linear-gradient(120deg, rgba(43, 19, 9, 0.97), rgba(55, 24, 10, 0.96)),
+    url("images/chocolate-bars.webp") center / cover;
+}
+
+.reviews-section {
+  background:
+    radial-gradient(ellipse at 86% 20%, rgba(215, 166, 78, 0.09), transparent 38%),
+    linear-gradient(115deg, rgba(43, 19, 9, 0.97), rgba(53, 25, 13, 0.96)),
+    url("images/chocolate-selection.webp") center / cover;
+}
+
+.contact-section {
+  background:
+    radial-gradient(ellipse at 12% 16%, rgba(215, 166, 78, 0.09), transparent 38%),
+    linear-gradient(115deg, rgba(43, 19, 9, 0.97), rgba(53, 25, 13, 0.96)),
+    url("images/gift-hampers.webp") center 48% / cover;
+}
+
+.product-card {
+  border-color: rgba(240, 202, 125, 0.5);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(215, 166, 78, 0.09), transparent 58%),
+    linear-gradient(145deg, #4a2715, #32170c 78%);
+  box-shadow: inset 0 0 0 1px rgba(255, 242, 223, 0.04), 0 12px 30px rgba(15, 7, 3, 0.35);
+}
+
+.product-card:hover {
+  border-color: rgba(240, 202, 125, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(255, 242, 223, 0.06), 0 18px 38px rgba(15, 7, 3, 0.46);
+}
+
+.product-info { padding: 13px 15px 16px; }
+.product-category {
+  padding: 3px 9px;
+  border: 1px solid rgba(240, 202, 125, 0.28);
+  border-radius: 999px;
+  background: rgba(215, 166, 78, 0.08);
+  color: var(--gold-light);
+  font-size: 0.59rem;
+  letter-spacing: 0.14em;
+}
+
+.product-info h3 { margin-top: 7px; font-size: 1.25rem; }
+.product-price { text-shadow: 0 1px 12px rgba(240, 202, 125, 0.16); }
+
+.product-add,
+.panel .addb,
+.review-submit,
+#sb,
+.order-cta .btn,
+.tabs .tab.on {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, #f1cf86, #d7a64e 58%, #bd8737);
+  color: #32170c;
+  box-shadow: inset 0 1px rgba(255, 248, 230, 0.55), 0 5px 14px rgba(10, 4, 1, 0.22);
+  font-weight: 600;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.product-add:hover,
+.panel .addb:hover,
+.review-submit:hover,
+#sb:hover,
+.order-cta .btn:hover,
+.tabs .tab.on:hover {
+  background: linear-gradient(135deg, #ffe2a0, #edc36e 58%, #d7a64e);
+  box-shadow: inset 0 1px rgba(255, 248, 230, 0.7), 0 8px 18px rgba(10, 4, 1, 0.3);
+  transform: translateY(-2px);
+}
+
+.benefits-list {
+  border-color: rgba(240, 202, 125, 0.62);
+  box-shadow: 0 12px 30px rgba(15, 7, 3, 0.32), inset 0 1px rgba(255, 242, 223, 0.07);
+}
+
+.benefit-icon { filter: drop-shadow(0 0 8px rgba(240, 202, 125, 0.18)); }
+.contact-grid a { border-radius: 10px; }
+.panel,
+.review-card,
+.review-form { border-radius: 10px; }
+.site-footer { box-shadow: 0 -12px 35px rgba(15, 7, 3, 0.2); }
+
+@media (max-width: 520px) {
+  .product-info { padding: 10px 8px 12px; }
+  .product-info h3 { font-size: 1.06rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-add,
+  .panel .addb,
+  .review-submit,
+  #sb,
+  .order-cta .btn,
+  .tabs .tab.on { transition: none; }
+}
+
+.panel .row {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 12px;
+}
+
+.panel .row > span:nth-child(2):empty { display: none; }
+
+.panel .row .addb {
+  width: auto;
+  min-width: 88px;
+  justify-self: end;
+  padding: 7px 12px;
+  border-radius: 999px;
+}
+
+@media (max-width: 600px) {
+  .panel .row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+  }
+
+  .panel .row > span:nth-child(2) { display: none; }
+}
