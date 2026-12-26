@@ -54,14 +54,6 @@ def index():
     return render_template('index.html', site_url=SITE_URL)
 
 
-@app.route('/robots.txt')
-def robots_txt():
-    return Response(
-        f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n',
-        mimetype='text/plain',
-    )
-
-
 @app.route('/sitemap.xml')
 def sitemap_xml():
     return Response(
