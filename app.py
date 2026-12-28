@@ -3,7 +3,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-from flask import Flask, Response, jsonify, render_template, request, session
+from flask import Flask, Response, jsonify, render_template, request, send_from_directory, session
 
 app = Flask(__name__, static_folder='static', template_folder='.')
 if os.environ.get('FLASK_ENV') == 'production':
@@ -65,6 +65,17 @@ def index():
     return render_template('index.html', site_url=SITE_URL)
 
 
+@app.route('/robots.txt')
+def robots_txt():
+    return Response(
+        'User-agent: *\n'
+        'Allow: /\n'
+        'Disallow: /admin\n'
+        f'Sitemap: {SITE_URL}/sitemap.xml\n',
+        mimetype='text/plain',
+    )
+
+
 @app.route('/sitemap.xml')
 def sitemap_xml():
     return Response(
@@ -74,6 +85,38 @@ def sitemap_xml():
         '</urlset>',
         mimetype='application/xml',
     )
+
+
+@app.route('/llms.txt')
+def llms_txt():
+    return Response(
+        f"""# Lola's Tasty Bites
+
+> Handmade chocolates in Kandivali West, Mumbai. Customers can explore the collection and place orders online or on WhatsApp.
+
+## Website
+- [Homepage]({SITE_URL}/): Chocolate collection, menu, custom boxes, gift hampers, reviews, story, and contact details.
+
+## Homepage sections
+- [Our collection]({SITE_URL}/#shop)
+- [Menu]({SITE_URL}/#menu)
+- [Build your box]({SITE_URL}/#build-box)
+- [Gift hampers]({SITE_URL}/#hampers)
+- [Our story]({SITE_URL}/#story)
+- [Reviews]({SITE_URL}/#reviews)
+- [Contact]({SITE_URL}/#contact)
+
+## Order and updates
+- [Order on WhatsApp](https://wa.me/919082140282)
+- [Instagram](https://www.instagram.com/lolas_tasty_bites)
+""",
+        mimetype='text/plain',
+    )
+
+
+@app.route('/google0a99251dc85b94ce.html')
+def google_site_verification():
+    return send_from_directory(app.root_path, 'google0a99251dc85b94ce.html', mimetype='text/html')
 
 
 @app.route('/health')
