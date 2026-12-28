@@ -8,6 +8,121 @@
     return document.getElementById(x);
   }
 
+  var chocolateIntro = $('chocolate-intro'),
+      chocolateBreak = $('chocolate-break'),
+      chocolateIntroSkip = $('chocolate-intro-skip');
+
+  if (chocolateIntro && chocolateBreak && chocolateIntroSkip &&
+      !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    var introFinished = false,
+        rotationX = 16,
+        rotationY = -10,
+        activePointer = null,
+        pointerStartX = 0,
+        pointerStartY = 0,
+        pointerStartRotationX = rotationX,
+        pointerStartRotationY = rotationY,
+        pointerMoved = false,
+        suppressChocolateClick = false;
+
+    function finishChocolateIntro() {
+      if (introFinished) return;
+      introFinished = true;
+      chocolateIntro.hidden = true;
+      chocolateIntro.classList.remove('is-breaking');
+      document.body.classList.remove('chocolate-intro-open');
+      $('hero-eyebrow-text').textContent = 'WELCOME TO LOLAS TASTY BITES';
+      $('hero-eyebrow').classList.add('is-welcome');
+      $('top').querySelector('h1').focus();
+    }
+
+    function revealChocolateWebsite(event) {
+      if (suppressChocolateClick) {
+        suppressChocolateClick = false;
+        event.preventDefault();
+        return;
+      }
+      if (introFinished || chocolateBreak.disabled) return;
+      chocolateBreak.disabled = true;
+      chocolateIntroSkip.disabled = true;
+      chocolateIntro.classList.add('is-breaking');
+      window.setTimeout(finishChocolateIntro, 1200);
+    }
+
+    function startChocolateRotation(event) {
+      if (chocolateBreak.disabled || !event.isPrimary ||
+          (event.button !== undefined && event.button !== 0)) return;
+      activePointer = event.pointerId;
+      pointerStartX = event.clientX;
+      pointerStartY = event.clientY;
+      pointerStartRotationX = rotationX;
+      pointerStartRotationY = rotationY;
+      pointerMoved = false;
+      chocolateBreak.classList.add('is-rotating');
+      chocolateBreak.setPointerCapture(event.pointerId);
+    }
+
+    function rotateChocolate(event) {
+      if (event.pointerId !== activePointer) return;
+      var deltaX = event.clientX - pointerStartX,
+          deltaY = event.clientY - pointerStartY;
+      if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) {
+        pointerMoved = true;
+      }
+      if (!pointerMoved) return;
+      rotationX = pointerStartRotationX + deltaY * 0.8;
+      rotationY = pointerStartRotationY + deltaX * 0.8;
+      chocolateBreak.style.setProperty('--chocolate-rotate-x', rotationX + 'deg');
+      chocolateBreak.style.setProperty('--chocolate-rotate-y', rotationY + 'deg');
+      event.preventDefault();
+    }
+
+    function stopChocolateRotation(event) {
+      if (event.pointerId !== activePointer) return;
+      if (pointerMoved) {
+        suppressChocolateClick = true;
+        window.setTimeout(function () {
+          suppressChocolateClick = false;
+        }, 0);
+      }
+      activePointer = null;
+      chocolateBreak.classList.remove('is-rotating');
+    }
+
+    chocolateIntro.hidden = false;
+    document.body.classList.add('chocolate-intro-open');
+    chocolateBreak.focus();
+    chocolateBreak.addEventListener('pointerdown', startChocolateRotation);
+    chocolateBreak.addEventListener('pointermove', rotateChocolate);
+    chocolateBreak.addEventListener('pointerup', stopChocolateRotation);
+    chocolateBreak.addEventListener('pointercancel', stopChocolateRotation);
+    chocolateBreak.addEventListener('click', revealChocolateWebsite);
+    chocolateIntroSkip.addEventListener('click', finishChocolateIntro);
+    chocolateIntro.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        finishChocolateIntro();
+      } else if (document.activeElement === chocolateBreak &&
+                 ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(event.key) !== -1) {
+        event.preventDefault();
+        if (event.key === 'ArrowUp') rotationX -= 12;
+        if (event.key === 'ArrowDown') rotationX += 12;
+        if (event.key === 'ArrowLeft') rotationY -= 12;
+        if (event.key === 'ArrowRight') rotationY += 12;
+        chocolateBreak.style.setProperty('--chocolate-rotate-x', rotationX + 'deg');
+        chocolateBreak.style.setProperty('--chocolate-rotate-y', rotationY + 'deg');
+      } else if (event.key === 'Tab') {
+        if (event.shiftKey && document.activeElement === chocolateBreak) {
+          event.preventDefault();
+          chocolateIntroSkip.focus();
+        } else if (!event.shiftKey && document.activeElement === chocolateIntroSkip) {
+          event.preventDefault();
+          chocolateBreak.focus();
+        }
+      }
+    });
+  }
+
   function num(t) {
     return parseInt(t.replace(/[^0-9]/g, ''), 10);
   }

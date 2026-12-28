@@ -41,6 +41,35 @@
 </head>
 <body>
 
+<div class="chocolate-intro" id="chocolate-intro" role="dialog" aria-modal="true" aria-labelledby="chocolate-intro-title" hidden>
+  <div class="chocolate-intro__content">
+    <p class="chocolate-intro__eyebrow">A LITTLE SWEETNESS FIRST</p>
+    <h2 id="chocolate-intro-title">A treat is waiting for you</h2>
+    <p class="chocolate-intro__hint" id="chocolate-intro-hint">Drag or use arrow keys to rotate. Click to break it open.</p>
+    <button class="chocolate-break" id="chocolate-break" type="button" aria-label="Drag or use arrow keys to rotate the chocolate, or activate to break it apart" aria-describedby="chocolate-intro-hint">
+      <span class="chocolate-break__piece" aria-hidden="true"></span>
+      <span class="chocolate-break__piece" aria-hidden="true"></span>
+      <span class="chocolate-break__piece" aria-hidden="true"></span>
+      <span class="chocolate-break__piece" aria-hidden="true"></span>
+      <span class="chocolate-break__piece" aria-hidden="true"></span>
+      <span class="chocolate-break__piece" aria-hidden="true"></span>
+      <svg class="chocolate-break__cracks" viewBox="0 0 320 210" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="chocolate-break__crack-shadow" d="M160 105 145 87 154 68 136 51 142 25 M154 68 174 51 165 34 180 17 M160 105 181 89 177 70 199 56 194 35 M160 105 145 121 159 140 148 165 164 192 M160 105 182 120 171 139 192 156 185 185 M145 121 123 112 108 128 84 121" />
+        <path class="chocolate-break__crack-light" d="M160 105 145 87 154 68 136 51 142 25 M154 68 174 51 165 34 180 17 M160 105 181 89 177 70 199 56 194 35 M160 105 145 121 159 140 148 165 164 192 M160 105 182 120 171 139 192 156 185 185 M145 121 123 112 108 128 84 121" />
+      </svg>
+      <span class="chocolate-break__crumb chocolate-break__crumb--one" aria-hidden="true"></span>
+      <span class="chocolate-break__crumb chocolate-break__crumb--two" aria-hidden="true"></span>
+      <span class="chocolate-break__crumb chocolate-break__crumb--three" aria-hidden="true"></span>
+      <span class="chocolate-break__crumb chocolate-break__crumb--four" aria-hidden="true"></span>
+      <span class="chocolate-break__crumb chocolate-break__crumb--five" aria-hidden="true"></span>
+      <span class="chocolate-break__crumb chocolate-break__crumb--six" aria-hidden="true"></span>
+      <span class="chocolate-break__crumb chocolate-break__crumb--seven" aria-hidden="true"></span>
+      <span class="chocolate-break__crumb chocolate-break__crumb--eight" aria-hidden="true"></span>
+    </button>
+    <button class="chocolate-intro__skip" id="chocolate-intro-skip" type="button">Skip animation</button>
+  </div>
+</div>
+
 <header class="site-header">
   <a class="logo" href="#top" aria-label="Lola's Tasty Bites home">
     <span class="logo-type">Lola’s<br>Tasty Bites</span>
@@ -67,8 +96,8 @@
       <img src="{{ url_for('static', filename='images/chocolate-truffles.webp') }}" alt="" fetchpriority="high">
     </div>
     <div class="hero-copy">
-      <p class="eyebrow"><span aria-hidden="true"></span> HANDCRAFTED CHOCOLATES <span aria-hidden="true"></span></p>
-      <h1>Lola’s Tasty Bites</h1>
+      <p class="eyebrow" id="hero-eyebrow"><span aria-hidden="true"></span><span id="hero-eyebrow-text">HANDCRAFTED CHOCOLATES</span><span aria-hidden="true"></span></p>
+      <h1 tabindex="-1">Lola’s Tasty Bites</h1>
       <p class="hero-script">Crafted with love. Created to delight. <span aria-hidden="true">♡</span></p>
       <p class="hero-intro">Premium homemade chocolates <span>·</span> Freshly made <span>·</span> Just for you</p>
       <div class="hero-actions">
