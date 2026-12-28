@@ -25,7 +25,7 @@
         pointerMoved = false,
         suppressChocolateClick = false;
 
-    function finishChocolateIntro() {
+    function finishChocolateIntro(showWelcomeSplash) {
       if (introFinished) return;
       introFinished = true;
       chocolateIntro.hidden = true;
@@ -33,7 +33,25 @@
       document.body.classList.remove('chocolate-intro-open');
       $('hero-eyebrow-text').textContent = 'WELCOME TO LOLAS TASTY BITES';
       $('hero-eyebrow').classList.add('is-welcome');
-      $('top').querySelector('h1').focus();
+
+      var heroHeading = $('top').querySelector('h1');
+      if (!showWelcomeSplash) {
+        heroHeading.focus();
+        return;
+      }
+
+      var welcomeSplash = $('welcome-splash');
+      document.body.classList.add('welcome-splash-open');
+      welcomeSplash.hidden = false;
+      welcomeSplash.setAttribute('aria-hidden', 'false');
+      welcomeSplash.classList.add('is-visible');
+      window.setTimeout(function () {
+        welcomeSplash.classList.remove('is-visible');
+        welcomeSplash.hidden = true;
+        welcomeSplash.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('welcome-splash-open');
+        heroHeading.focus();
+      }, 2500);
     }
 
     function revealChocolateWebsite(event) {
@@ -46,7 +64,9 @@
       chocolateBreak.disabled = true;
       chocolateIntroSkip.disabled = true;
       chocolateIntro.classList.add('is-breaking');
-      window.setTimeout(finishChocolateIntro, 1200);
+      window.setTimeout(function () {
+        finishChocolateIntro(true);
+      }, 1200);
     }
 
     function startChocolateRotation(event) {
@@ -97,7 +117,9 @@
     chocolateBreak.addEventListener('pointerup', stopChocolateRotation);
     chocolateBreak.addEventListener('pointercancel', stopChocolateRotation);
     chocolateBreak.addEventListener('click', revealChocolateWebsite);
-    chocolateIntroSkip.addEventListener('click', finishChocolateIntro);
+    chocolateIntroSkip.addEventListener('click', function () {
+      finishChocolateIntro(false);
+    });
     chocolateIntro.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') {
         event.preventDefault();

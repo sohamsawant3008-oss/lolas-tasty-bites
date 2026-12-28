@@ -3498,7 +3498,87 @@ main { background: #261107; color: #fff0dc; }
   perspective: 1100px;
 }
 
-body.chocolate-intro-open {
+.welcome-splash[hidden] {
+  display: none;
+}
+
+.welcome-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(24px, 6vw, 64px);
+  color: #fff0dc;
+  text-align: center;
+  background: #210d07;
+  pointer-events: none;
+}
+
+.welcome-splash::before,
+.welcome-splash::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.welcome-splash::before {
+  background: url('/static/images/chocolate-truffles.webp') center / cover no-repeat;
+  filter: saturate(0.82);
+  transform: scale(1.04);
+}
+
+.welcome-splash::after {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(119, 57, 29, 0.35), transparent 58%),
+    linear-gradient(135deg, rgba(20, 7, 3, 0.84), rgba(50, 22, 12, 0.66) 52%, rgba(17, 6, 3, 0.9));
+}
+
+.welcome-splash.is-visible {
+  animation: chocolate-welcome-splash 2500ms ease-in-out both;
+}
+
+.welcome-splash__content {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 980px);
+  animation: chocolate-welcome-content 700ms 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.welcome-splash__eyebrow {
+  margin: 0 0 18px;
+  color: #f0ca7d;
+  font-size: clamp(0.72rem, 1.5vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+}
+
+.welcome-splash__content h2 {
+  margin: 0;
+  color: #fff4e5;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.7rem, 9.5vw, 7.5rem);
+  font-weight: 500;
+  line-height: 0.98;
+  text-shadow: 0 5px 28px rgba(0, 0, 0, 0.48);
+}
+
+.welcome-splash__content h2 span {
+  display: block;
+  margin-top: 0.12em;
+  color: #f0ca7d;
+}
+
+.welcome-splash__tagline {
+  margin: 24px 0 0;
+  color: #f5dfc5;
+  font-size: clamp(0.9rem, 2vw, 1.15rem);
+  letter-spacing: 0.06em;
+}
+
+body.chocolate-intro-open,
+body.welcome-splash-open {
   overflow: hidden;
 }
 
@@ -3737,10 +3817,6 @@ body.chocolate-intro-open {
   cursor: pointer;
 }
 
-.chocolate-intro.is-breaking {
-  animation: chocolate-intro-dissolve 1200ms ease-in forwards;
-}
-
 .chocolate-intro.is-breaking .chocolate-break__piece {
   animation: chocolate-shard-break 940ms cubic-bezier(0.18, 0.72, 0.22, 1) forwards;
 }
@@ -3782,6 +3858,16 @@ body.chocolate-intro-open {
 @keyframes chocolate-welcome-arrive {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes chocolate-welcome-splash {
+  0%, 86% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes chocolate-welcome-content {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes chocolate-shard-break {
@@ -3833,11 +3919,6 @@ body.chocolate-intro-open {
     opacity: 0;
     transform: translate3d(calc(-50% + var(--crumb-x)), calc(-50% + var(--crumb-y)), 180px) rotate(var(--crumb-turn)) scale(0.55);
   }
-}
-
-@keyframes chocolate-intro-dissolve {
-  0%, 62% { opacity: 1; }
-  100% { opacity: 0; visibility: hidden; }
 }
 
 @media (max-width: 520px) {
