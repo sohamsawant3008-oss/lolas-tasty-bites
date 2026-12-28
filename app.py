@@ -3,7 +3,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-from flask import Flask, Response, jsonify, render_template, request, send_from_directory, session
+from flask import Flask, Response, jsonify, render_template, request, session
 
 app = Flask(__name__, static_folder='static', template_folder='.')
 if os.environ.get('FLASK_ENV') == 'production':
@@ -116,7 +116,10 @@ def llms_txt():
 
 @app.route('/google0a99251dc85b94ce.html')
 def google_site_verification():
-    return send_from_directory(app.root_path, 'google0a99251dc85b94ce.html', mimetype='text/html')
+    return Response(
+        'google-site-verification: google0a99251dc85b94ce.html',
+        mimetype='text/html',
+    )
 
 
 @app.route('/health')
