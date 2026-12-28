@@ -3225,7 +3225,13 @@ button:focus-visible { outline: 2px solid #b98234; outline-offset: 3px; }
   *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-main { background: #261107; color: #fff0dc; }
+main {
+  background:
+    radial-gradient(ellipse at 12% 22%, rgba(232, 210, 178, 0.32), transparent 36%),
+    radial-gradient(ellipse at 88% 62%, rgba(255, 248, 240, 0.82), transparent 42%),
+    linear-gradient(180deg, #fffaf4 0%, #f6eadb 52%, #fff8f0 100%);
+  color: #3b2418;
+}
 
 .benefits-section,
 .shop-section { background: #2b1409; }
@@ -3586,21 +3592,11 @@ body.welcome-splash-open {
   outline: none;
 }
 
-#hero-eyebrow.is-welcome {
-  font-size: clamp(0.65rem, 1.35vw, 0.82rem);
-  letter-spacing: 0.1em;
-}
-
 .hero-copy .eyebrow span#hero-eyebrow-text {
   width: auto;
   height: auto;
   margin: 0;
   background: transparent;
-}
-
-#hero-eyebrow.is-welcome #hero-eyebrow-text {
-  animation: chocolate-welcome-arrive 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  white-space: nowrap;
 }
 
 .chocolate-intro__content {
@@ -3855,11 +3851,6 @@ body.welcome-splash-open {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes chocolate-welcome-arrive {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 @keyframes chocolate-welcome-splash {
   0%, 86% { opacity: 1; }
   100% { opacity: 0; }
@@ -3943,5 +3934,72 @@ body.welcome-splash-open {
 
   .chocolate-break {
     transition: none;
+  }
+}
+
+.landing-hero::before {
+  background:
+    linear-gradient(90deg, rgba(43, 19, 9, 0.97) 0%, rgba(43, 19, 9, 0.82) 40%, rgba(43, 19, 9, 0.38) 74%, rgba(43, 19, 9, 0.08) 100%),
+    linear-gradient(0deg, rgba(43, 19, 9, 0.35), transparent 55%);
+}
+
+.benefits-section {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 clamp(16px, 5vw, 72px);
+  border-bottom: 0;
+  background: #3b2418;
+}
+
+.benefits-list {
+  width: min(1200px, 100%);
+  max-width: 1200px;
+  background: transparent;
+}
+
+#shop {
+  border-bottom: 1px solid #e8d8c4;
+  background: #fff8f0;
+  color: #3b2418;
+}
+
+#shop .section-heading h2,
+#shop .product-info h3 {
+  color: #3b2418;
+}
+
+#shop .section-heading .eyebrow,
+#shop .product-category {
+  color: #8a6020;
+}
+
+#shop .section-heading > p:last-child {
+  color: #594332;
+}
+
+#shop .product-card {
+  border-color: #e4d2b8;
+  background: #fffdfa;
+  box-shadow: 0 8px 22px rgba(59, 36, 24, 0.1);
+}
+
+#shop .product-info > p:not(.product-category):not(.product-price) {
+  color: #594332;
+}
+
+#shop .product-price {
+  color: #7b4e14;
+}
+
+#shop .product-price span {
+  color: #614632;
+}
+
+@media (max-width: 760px) {
+  .landing-hero::before {
+    background:
+      linear-gradient(90deg, rgba(43, 19, 9, 0.97) 0%, rgba(43, 19, 9, 0.8) 55%, rgba(43, 19, 9, 0.22) 100%),
+      linear-gradient(0deg, rgba(43, 19, 9, 0.32), transparent 55%);
   }
 }

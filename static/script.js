@@ -31,8 +31,7 @@
       chocolateIntro.hidden = true;
       chocolateIntro.classList.remove('is-breaking');
       document.body.classList.remove('chocolate-intro-open');
-      $('hero-eyebrow-text').textContent = 'WELCOME TO LOLAS TASTY BITES';
-      $('hero-eyebrow').classList.add('is-welcome');
+      $('hero-eyebrow-text').textContent = 'HANDCRAFTED CHOCOLATES';
 
       var heroHeading = $('top').querySelector('h1');
       if (!showWelcomeSplash) {
