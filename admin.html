@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lolas Tasty Bites | Admin Orders</title>
+  <title>Lola’s Tasty Bites | Store Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -178,6 +178,7 @@
     }
 
     .login button,
+    .primary-btn,
     .logout-btn {
       border: 1px solid var(--espresso);
       background: var(--espresso);
@@ -195,6 +196,7 @@
     }
 
     .login button:hover,
+    .primary-btn:hover,
     .logout-btn:hover { transform: translateY(-2px); background: var(--espresso-soft); }
 
     .login-message {
@@ -215,6 +217,61 @@
     .dashboard-toolbar h2 { font-size: 2.25rem; line-height: 1.05; }
     .dashboard-toolbar p:last-child { margin: 7px 0 0; color: var(--muted); font-size: 0.88rem; }
     .dashboard-toolbar .eyebrow { margin-bottom: 6px; }
+
+    .admin-section { margin-bottom: 38px; }
+
+    .admin-section-heading { margin: 0 0 18px; }
+    .admin-section-heading h2 { font-size: 2rem; line-height: 1.1; }
+    .admin-section-heading p { max-width: 720px; margin: 7px 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .products-editor { display: grid; gap: 16px; }
+
+    .product-editor {
+      padding: clamp(18px, 3vw, 26px);
+      border: 1px solid rgba(120, 94, 70, 0.17);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .product-editor h3 {
+      margin: 0 0 16px;
+      font: 600 1.5rem/1.1 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .product-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 18px;
+    }
+
+    .admin-field { display: grid; min-width: 0; gap: 5px; }
+    .admin-field > span { color: var(--espresso-soft); font-size: 0.8rem; font-weight: 600; }
+    .admin-field input,
+    .admin-field textarea,
+    .admin-field select {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid #d6c8ae;
+      border-radius: 2px;
+      background: var(--card);
+      color: var(--espresso);
+    }
+    .admin-field textarea { min-height: 82px; resize: vertical; }
+    .admin-field input:focus,
+    .admin-field textarea:focus,
+    .admin-field select:focus { border-color: var(--gold); outline: 0; box-shadow: 0 0 0 3px rgba(199, 160, 82, 0.2); }
+
+    .photo-field { display: grid; grid-template-columns: minmax(0, 1fr) 82px; align-items: end; gap: 12px; }
+    .image-preview { width: 82px; height: 82px; border: 1px solid var(--line); background: #f0e7d4; object-fit: cover; }
+    .availability-field { display: flex; align-items: center; gap: 9px; color: var(--espresso-soft); font-size: 0.86rem; }
+    .availability-field input { width: 18px; height: 18px; accent-color: var(--espresso); }
+
+    .products-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+    .primary-btn { min-height: 46px; padding: 10px 18px; border-radius: 2px; }
+    .products-message { min-height: 1.5em; margin: 0; color: var(--muted); font-size: 0.86rem; }
+    .products-message.error { color: #a3403b; }
+    .products-message a { color: #80551f; text-decoration: underline; }
 
     .logout-btn {
       padding: 10px 17px;
@@ -305,6 +362,9 @@
       .dashboard-toolbar { align-items: flex-start; }
       .logout-btn { padding: 9px 11px; font-size: 0.8rem; }
       .card { margin-right: -4px; }
+      .product-fields { grid-template-columns: 1fr; }
+      .products-actions { align-items: stretch; flex-direction: column; }
+      .products-actions .primary-btn { width: 100%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -325,43 +385,67 @@
     <main class="wrap">
       <div class="page-intro">
         <p class="eyebrow">LOLA’S TASTY BITES · STORE MANAGEMENT</p>
-        <h1>Order dashboard</h1>
-        <p>Keep track of new orders and update their fulfilment status.</p>
+        <h1>Store dashboard</h1>
+        <p>Edit featured products, prices, photos and product text, then manage customer orders.</p>
       </div>
 
       <div id="loginBox" class="login">
         <p class="eyebrow">SECURE ADMIN ACCESS</p>
         <h2>Welcome back</h2>
-        <p class="login-copy">Sign in to manage customer orders.</p>
+        <p class="login-copy">Sign in to edit your website and manage customer orders.</p>
         <label for="adminPassword">Admin password</label>
         <input id="adminPassword" type="password" placeholder="Enter admin password" autocomplete="current-password" />
         <button id="loginBtn" type="button">Sign in <span aria-hidden="true">→</span></button>
         <p id="loginMessage" class="login-message" role="alert" aria-live="polite"></p>
       </div>
 
-      <div id="ordersSection" class="hidden">
+      <div id="dashboardSection" class="hidden">
         <div class="dashboard-toolbar">
           <div>
-            <p class="eyebrow">LIVE ORDER FEED</p>
-            <h2>Recent orders</h2>
-            <p>Updates automatically while this dashboard is open.</p>
+            <p class="eyebrow">STORE MANAGEMENT</p>
+            <h2>Your website</h2>
+            <p>Product edits are saved to GitHub and appear on the site after Render deploys them.</p>
           </div>
           <button id="logoutBtn" class="logout-btn" type="button">Sign out</button>
         </div>
+
+        <section class="admin-section" aria-labelledby="productsHeading">
+          <div class="admin-section-heading">
+            <h2 id="productsHeading">Featured products</h2>
+            <p>Change the card text, price, photo URL, order button or visibility. Photos can use an existing <code>/static/images/…</code> path or a secure public HTTPS image URL.</p>
+          </div>
+          <div id="productsContainer" class="products-editor"></div>
+          <div class="products-actions">
+            <button id="saveProductsBtn" class="primary-btn" type="button">Save and publish products</button>
+            <p id="productsMessage" class="products-message" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="admin-section" aria-labelledby="ordersHeading">
+          <div class="admin-section-heading">
+            <p class="eyebrow">LIVE ORDER FEED</p>
+            <h2 id="ordersHeading">Recent orders</h2>
+            <p>Updates automatically while this dashboard is open.</p>
+          </div>
         <div class="card">
           <div id="ordersContainer"></div>
         </div>
+        </section>
       </div>
     </main>
   </div>
   <div id="adminToast" class="admin-toast" role="status" aria-live="polite"></div>
 
   <script>
-    const ordersSection = document.getElementById('ordersSection');
+    const dashboardSection = document.getElementById('dashboardSection');
     const loginBox = document.getElementById('loginBox');
     const ordersContainer = document.getElementById('ordersContainer');
+    const productsContainer = document.getElementById('productsContainer');
+    const productsMessage = document.getElementById('productsMessage');
     const loginMessage = document.getElementById('loginMessage');
     const adminToast = document.getElementById('adminToast');
+    const orderStatuses = ['Pending', 'Confirmed', 'Packed', 'Out for Delivery', 'Delivered'];
+    let csrfToken = '';
     let refreshTimer = null;
     let toastTimer = null;
 
@@ -374,6 +458,41 @@
       }, 2600);
     }
 
+    function adminFetch(url, options) {
+      const requestOptions = options || {};
+      const headers = Object.assign({}, requestOptions.headers || {});
+      if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
+      return fetch(url, Object.assign({}, requestOptions, { headers }));
+    }
+
+    async function responseJson(response) {
+      try {
+        return await response.json();
+      } catch (error) {
+        throw new Error('The server returned an unreadable response.');
+      }
+    }
+
+    function returnToLogin(message) {
+      window.clearInterval(refreshTimer);
+      refreshTimer = null;
+      csrfToken = '';
+      dashboardSection.classList.add('hidden');
+      loginBox.classList.remove('hidden');
+      loginMessage.textContent = message;
+    }
+
+    function showDashboard(token) {
+      csrfToken = token;
+      loginBox.classList.add('hidden');
+      dashboardSection.classList.remove('hidden');
+      loadProducts();
+      loadOrders();
+      if (refreshTimer === null) {
+        refreshTimer = window.setInterval(loadOrders, 5000);
+      }
+    }
+
     async function login() {
       const entered = document.getElementById('adminPassword').value;
       loginMessage.textContent = '';
@@ -383,33 +502,35 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ password: entered })
         });
-        const result = await response.json();
-
+        const result = await responseJson(response);
         if (!response.ok) {
-          throw new Error(result.error || 'Login failed');
+          loginMessage.textContent = result.error || 'Unable to sign in right now.';
+          return;
         }
-
-        loginBox.classList.add('hidden');
-        ordersSection.classList.remove('hidden');
-        loadOrders();
-        if (refreshTimer === null) {
-          refreshTimer = window.setInterval(loadOrders, 5000);
-        }
+        document.getElementById('adminPassword').value = '';
+        showDashboard(result.csrf_token);
       } catch (error) {
-        loginMessage.textContent = error.message === 'Unauthorized'
-          ? 'That password did not match. Please try again.'
-          : 'Unable to sign in right now. Please try again.';
+        loginMessage.textContent = 'Unable to sign in right now. Please try again.';
+      }
+    }
+
+    async function restoreSession() {
+      try {
+        const response = await fetch('/api/admin/session');
+        const result = await responseJson(response);
+        if (!response.ok) throw new Error('Unable to check the current sign-in.');
+        if (result.logged_in && result.csrf_token) showDashboard(result.csrf_token);
+      } catch (error) {
+        loginMessage.textContent = 'Unable to check your sign-in. You can try signing in again.';
       }
     }
 
     async function logout() {
       try {
-        const response = await fetch('/api/admin/logout', { method: 'POST' });
-        if (!response.ok) throw new Error('Logout failed');
-        window.clearInterval(refreshTimer);
-        refreshTimer = null;
-        ordersSection.classList.add('hidden');
-        loginBox.classList.remove('hidden');
+        const response = await adminFetch('/api/admin/logout', { method: 'POST' });
+        const result = await responseJson(response);
+        if (!response.ok) throw new Error(result.error || 'Sign out failed.');
+        returnToLogin('');
         document.getElementById('adminPassword').value = '';
         showNotice('You have signed out.');
       } catch (error) {
@@ -417,17 +538,206 @@
       }
     }
 
-    document.getElementById('loginBtn').addEventListener('click', login);
-    document.getElementById('logoutBtn').addEventListener('click', logout);
-    document.getElementById('adminPassword').addEventListener('keydown', function (event) {
-      if (event.key === 'Enter') login();
-    });
+    function makeField(labelText, key, value, type, placeholder) {
+      const label = document.createElement('label');
+      label.className = 'admin-field';
+      const caption = document.createElement('span');
+      caption.textContent = labelText;
+      const control = type === 'textarea'
+        ? document.createElement('textarea')
+        : document.createElement('input');
+      if (type !== 'textarea') control.type = type;
+      control.dataset.field = key;
+      control.value = value === null || value === undefined ? '' : value;
+      if (placeholder) control.placeholder = placeholder;
+      label.append(caption, control);
+      return { label, control };
+    }
+
+    function renderProducts(products) {
+      productsContainer.replaceChildren();
+      products.forEach(function (product) {
+        const card = document.createElement('article');
+        card.className = 'product-editor';
+        card.dataset.productId = product.id;
+
+        const heading = document.createElement('h3');
+        heading.textContent = product.name;
+        card.appendChild(heading);
+
+        const fields = document.createElement('div');
+        fields.className = 'product-fields';
+        [
+          ['Category label', 'category', product.category, 'text', ''],
+          ['Product name', 'name', product.name, 'text', ''],
+          ['Description', 'description', product.description, 'textarea', ''],
+          ['Photo description (alt text)', 'alt', product.alt, 'text', ''],
+          ['Price in rupees', 'price', product.price, 'number', 'Leave blank only for made-to-order items'],
+          ['Price unit', 'price_unit', product.price_unit, 'text', 'For example: / piece'],
+          ['Price text when no price is set', 'price_label', product.price_label, 'text', 'For example: Made to order'],
+          ['Cart item name', 'order_item', product.order_item, 'text', 'Used in the customer order'],
+          ['Button label', 'button_label', product.button_label, 'text', ''],
+          ['WhatsApp link', 'action_url', product.action_url, 'text', 'Only used for WhatsApp products']
+        ].forEach(function (field) {
+          const created = makeField(field[0], field[1], field[2], field[3], field[4]);
+          if (field[1] === 'price') {
+            created.control.min = '1';
+            created.control.max = '1000000';
+            created.control.step = '1';
+          }
+          fields.appendChild(created.label);
+        });
+
+        const photo = makeField(
+          'Photo path or HTTPS URL',
+          'image',
+          product.image,
+          'text',
+          '/static/images/photo.webp'
+        );
+        photo.control.autocomplete = 'off';
+        const preview = document.createElement('img');
+        preview.className = 'image-preview';
+        preview.alt = '';
+        preview.src = product.image;
+        photo.control.addEventListener('input', function () {
+          const source = photo.control.value.trim();
+          if (source.startsWith('/static/images/') || source.startsWith('https://')) {
+            preview.src = source;
+          } else {
+            preview.removeAttribute('src');
+          }
+        });
+        const photoField = document.createElement('div');
+        photoField.className = 'photo-field';
+        photoField.append(photo.label, preview);
+        fields.appendChild(photoField);
+
+        const actionField = document.createElement('label');
+        actionField.className = 'admin-field';
+        const actionCaption = document.createElement('span');
+        actionCaption.textContent = 'Button action';
+        const actionSelect = document.createElement('select');
+        actionSelect.dataset.field = 'action';
+        [['cart', 'Add to Cart'], ['link', 'Open WhatsApp link']].forEach(function (optionData) {
+          const option = document.createElement('option');
+          option.value = optionData[0];
+          option.textContent = optionData[1];
+          actionSelect.appendChild(option);
+        });
+        actionSelect.value = product.action;
+        actionField.append(actionCaption, actionSelect);
+        fields.appendChild(actionField);
+
+        const availability = document.createElement('label');
+        availability.className = 'availability-field';
+        const visible = document.createElement('input');
+        visible.type = 'checkbox';
+        visible.dataset.field = 'visible';
+        visible.checked = product.visible;
+        const availabilityText = document.createElement('span');
+        availabilityText.textContent = 'Show this product on the website';
+        availability.append(visible, availabilityText);
+        fields.appendChild(availability);
+
+        card.appendChild(fields);
+        productsContainer.appendChild(card);
+      });
+    }
+
+    async function loadProducts() {
+      productsMessage.textContent = 'Loading products…';
+      productsMessage.classList.remove('error');
+      try {
+        const response = await adminFetch('/api/admin/products');
+        const products = await responseJson(response);
+        if (response.status === 401) {
+          returnToLogin('Your sign-in expired. Please sign in again.');
+          return;
+        }
+        if (!response.ok) throw new Error(products.error || 'Unable to load products.');
+        renderProducts(products);
+        productsMessage.textContent = '';
+      } catch (error) {
+        productsMessage.textContent = error.message || 'Unable to load products. Please try again.';
+        productsMessage.classList.add('error');
+      }
+    }
+
+    function productValuesFromEditor() {
+      return Array.from(productsContainer.querySelectorAll('.product-editor')).map(function (card) {
+        const value = function (field) {
+          const control = card.querySelector('[data-field="' + field + '"]');
+          return control.type === 'checkbox' ? control.checked : control.value.trim();
+        };
+        const priceValue = value('price');
+        return {
+          id: card.dataset.productId,
+          category: value('category'),
+          name: value('name'),
+          description: value('description'),
+          image: value('image'),
+          alt: value('alt'),
+          price: priceValue === '' ? null : Number(priceValue),
+          price_unit: value('price_unit'),
+          price_label: value('price_label'),
+          order_item: value('order_item'),
+          action: value('action'),
+          button_label: value('button_label'),
+          action_url: value('action_url'),
+          visible: value('visible')
+        };
+      });
+    }
+
+    async function saveProducts() {
+      const saveButton = document.getElementById('saveProductsBtn');
+      saveButton.disabled = true;
+      productsMessage.textContent = 'Saving changes to GitHub…';
+      productsMessage.classList.remove('error');
+      try {
+        const response = await adminFetch('/api/admin/products', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(productValuesFromEditor())
+        });
+        const result = await responseJson(response);
+        if (response.status === 401) {
+          returnToLogin('Your sign-in expired. Please sign in again.');
+          return;
+        }
+        if (!response.ok) throw new Error(result.error || 'Unable to save product changes.');
+        productsMessage.textContent = result.message;
+        showNotice('Product changes saved.');
+      } catch (error) {
+        productsMessage.textContent = error.message || 'Unable to save product changes.';
+        productsMessage.classList.add('error');
+      } finally {
+        saveButton.disabled = false;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (character) {
+        return {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[character];
+      });
+    }
 
     async function loadOrders() {
       try {
-        const response = await fetch('/api/orders');
-        const orders = await response.json();
-
+        const response = await adminFetch('/api/orders');
+        const orders = await responseJson(response);
+        if (response.status === 401) {
+          returnToLogin('Your sign-in expired. Please sign in again.');
+          return;
+        }
+        if (!response.ok) throw new Error(orders.error || 'Unable to load orders.');
         if (!orders.length) {
           ordersContainer.innerHTML = '<div class="empty">No orders placed yet.</div>';
           return;
@@ -452,26 +762,26 @@
             </thead>
             <tbody>
               ${orders.map(order => {
-                const items = (order.items || []).map(item => `${item.name} × ${item.qty}`).join('<br>');
+                const items = (order.items || []).map(item => `${escapeHtml(item.name)} × ${escapeHtml(item.qty)}`).join('<br>');
                 return `
                   <tr>
-                    <td>#${order.id}</td>
-                    <td>${order.name}</td>
-                    <td>${order.phone}</td>
-                    <td>${order.delivery_mode}</td>
-                    <td>${order.address || '-'}</td>
+                    <td>#${escapeHtml(order.id)}</td>
+                    <td>${escapeHtml(order.name)}</td>
+                    <td>${escapeHtml(order.phone)}</td>
+                    <td>${escapeHtml(order.delivery_mode)}</td>
+                    <td>${escapeHtml(order.address || '-')}</td>
                     <td>${items || '-'}</td>
-                    <td>₹${order.total}</td>
-                    <td>${order.payment}</td>
-                    <td>${order.utr || '-'}</td>
+                    <td>₹${escapeHtml(order.total)}</td>
+                    <td>${escapeHtml(order.payment)}</td>
+                    <td>${escapeHtml(order.utr || '-')}</td>
                     <td>
-                      <select data-order-id="${order.id}">
-                        ${['Pending','Confirmed','Packed','Out for Delivery','Delivered'].map(status => `
+                      <select data-order-id="${escapeHtml(order.id)}">
+                        ${orderStatuses.map(status => `
                           <option value="${status}" ${status === order.status ? 'selected' : ''}>${status}</option>
                         `).join('')}
                       </select>
                     </td>
-                    <td>${order.created_at}</td>
+                    <td>${escapeHtml(order.created_at)}</td>
                   </tr>
                 `;
               }).join('')}
@@ -479,18 +789,22 @@
           </table>
         `;
 
-        document.querySelectorAll('select[data-order-id]').forEach(select => {
+        ordersContainer.querySelectorAll('select[data-order-id]').forEach(function (select) {
           select.addEventListener('change', async function () {
             const orderId = this.dataset.orderId;
             const status = this.value;
             try {
-              const response = await fetch(`/api/admin/orders/${orderId}/status`, {
+              const response = await adminFetch(`/api/admin/orders/${orderId}/status`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status })
               });
-              const result = await response.json();
-              if (!response.ok) throw new Error(result.error || 'Failed');
+              const result = await responseJson(response);
+              if (response.status === 401) {
+                returnToLogin('Your sign-in expired. Please sign in again.');
+                return;
+              }
+              if (!response.ok) throw new Error(result.error || 'Failed to update order status.');
               showNotice(`Order #${orderId} marked as ${status}.`);
             } catch (error) {
               showNotice('Unable to update the order status. Please try again.');
@@ -498,10 +812,18 @@
           });
         });
       } catch (error) {
-        ordersContainer.innerHTML = '<div class="empty">Unable to load orders right now.</div>';
+        ordersContainer.innerHTML = '<div class="empty">Unable to load orders right now. Please refresh the dashboard.</div>';
       }
     }
 
+    document.getElementById('loginBtn').addEventListener('click', login);
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+    document.getElementById('saveProductsBtn').addEventListener('click', saveProducts);
+    document.getElementById('adminPassword').addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') login();
+    });
+
+    restoreSession();
   </script>
 </body>
 </html>

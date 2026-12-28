@@ -130,46 +130,26 @@
       <p>Indulge in a world of handmade favourites <span aria-hidden="true">♡</span></p>
     </div>
     <div class="product-grid">
-      <article class="product-card reveal">
-        <img src="{{ url_for('static', filename='images/chocolate-truffles.webp') }}" alt="Handmade chocolate truffles coated in cocoa" loading="lazy">
+      {% for product in products if product.visible %}
+      <article class="product-card reveal" data-product-id="{{ product.id }}">
+        <img src="{{ product.image }}" alt="{{ product.alt }}" loading="lazy">
         <div class="product-info">
-          <p class="product-category">HANDMADE CLASSIC</p>
-          <h3>Plain Chocolate</h3>
-          <p>Classic homemade chocolate, crafted fresh in small batches.</p>
-          <p class="product-price">₹10 <span>/ piece</span></p>
-          <button class="product-add" type="button" data-cart-item="Plain Chocolate (per piece)" data-cart-price="10">Add to Cart</button>
+          <p class="product-category">{{ product.category }}</p>
+          <h3>{{ product.name }}</h3>
+          <p>{{ product.description }}</p>
+          {% if product.price is not none %}
+          <p class="product-price">₹{{ product.price }}{% if product.price_unit %} <span>{{ product.price_unit }}</span>{% endif %}</p>
+          {% else %}
+          <p class="product-price">{{ product.price_label }}</p>
+          {% endif %}
+          {% if product.action == 'cart' %}
+          <button class="product-add" type="button" data-cart-item="{{ product.order_item }}" data-cart-price="{{ product.price }}">{{ product.button_label }}</button>
+          {% else %}
+          <a class="product-add" href="{{ product.action_url }}" target="_blank" rel="noopener">{{ product.button_label }}</a>
+          {% endif %}
         </div>
       </article>
-      <article class="product-card reveal">
-        <img src="{{ url_for('static', filename='images/chocolate-selection.webp') }}" alt="Heart-shaped handmade chocolates" loading="lazy">
-        <div class="product-info">
-          <p class="product-category">A LITTLE TWIST</p>
-          <h3>Paan Chocolate</h3>
-          <p>A much-loved Indian flavour with a handmade chocolate twist.</p>
-          <p class="product-price">₹15 <span>/ piece</span></p>
-          <button class="product-add" type="button" data-cart-item="Paan Chocolate (per piece)" data-cart-price="15">Add to Cart</button>
-        </div>
-      </article>
-      <article class="product-card reveal">
-        <img src="{{ url_for('static', filename='images/chocolate-bars.webp') }}" alt="Assorted homemade chocolate treats prepared for gifting" loading="lazy">
-        <div class="product-info">
-          <p class="product-category">MADE FOR GIFTING</p>
-          <h3>Chocolate Gift Hamper</h3>
-          <p>Thoughtfully packed handmade chocolates for celebrations.</p>
-          <p class="product-price">Made to order</p>
-          <a class="product-add" href="https://wa.me/919082140282?text=Hi%20Ruchika%2C%20I%27d%20love%20to%20ask%20about%20a%20chocolate%20gift%20hamper." target="_blank" rel="noopener">Ask about a hamper</a>
-        </div>
-      </article>
-      <article class="product-card reveal">
-        <img src="{{ url_for('static', filename='images/festive-chocolates.webp') }}" alt="A selection of handmade chocolates in a gift box" loading="lazy">
-        <div class="product-info">
-          <p class="product-category">MADE TO SHARE</p>
-          <h3>Plain Milk Chocolate Box</h3>
-          <p>A generous half-kilo box of smooth plain milk chocolates.</p>
-          <p class="product-price">₹600 <span>/ ½ kg</span></p>
-          <button class="product-add" type="button" data-cart-item="Plain Milk (½ kg)" data-cart-price="600">Add to Cart</button>
-        </div>
-      </article>
+      {% endfor %}
     </div>
   </section>
 

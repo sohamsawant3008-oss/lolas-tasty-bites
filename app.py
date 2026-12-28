@@ -1,9 +1,17 @@
+import base64
 import json
 import os
+import re
+import secrets
 import sqlite3
+from datetime import timedelta
+from functools import wraps
 from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlsplit
+from urllib.request import Request as URLRequest, urlopen
 
-from flask import Flask, Response, jsonify, render_template, request, session
+from flask import Flask, Response, jsonify, make_response, render_template, request, session
 
 app = Flask(__name__, static_folder='static', template_folder='.')
 if os.environ.get('FLASK_ENV') == 'production':
@@ -11,18 +19,245 @@ if os.environ.get('FLASK_ENV') == 'production':
     if missing_secrets:
         raise RuntimeError(f"Missing required production environment variables: {', '.join(missing_secrets)}")
 
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'lolas-tasty-bites-secret-key-change-me')
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
 app.config['SESSION_COOKIE_SECURE'] = os.environ.get('FLASK_ENV') == 'production'
 app.config['SESSION_COOKIE_HTTPONLY'] = True
-DB_PATH = Path(__file__).with_name('orders.db')
-ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'lolas123')
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=12)
+app.config['MAX_CONTENT_LENGTH'] = 128 * 1024
+DB_PATH = Path(os.environ.get('DATABASE_PATH', str(Path(__file__).with_name('orders.db'))))
+PRODUCTS_FILE = Path(__file__).with_name('products.json')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD')
+GITHUB_CONTENT_TOKEN = os.environ.get('GITHUB_CONTENT_TOKEN')
+GITHUB_REPOSITORY = os.environ.get('GITHUB_REPOSITORY', 'sohamsawant3008-oss/lolas-tasty-bites')
+GITHUB_BRANCH = os.environ.get('GITHUB_BRANCH', 'main')
 SITE_URL = 'https://lolas-tasty-bites.onrender.com'
+
+
+class GitHubPublishError(Exception):
+   def __init__(self, message, status_code=502):
+       super().__init__(message)
+       self.status_code = status_code
 
 
 def get_db_connection():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def load_products():
+   with PRODUCTS_FILE.open(encoding='utf-8') as product_file:
+       products = json.load(product_file)
+   if not isinstance(products, list):
+       raise ValueError('The products file must contain a list.')
+   return products
+
+
+def _product_text(product, field, maximum_length, required=False):
+   value = product.get(field)
+   if not isinstance(value, str):
+       raise ValueError(f'{field.replace("_", " ").capitalize()} must be text.')
+   value = value.strip()
+   if required and not value:
+       raise ValueError(f'{field.replace("_", " ").capitalize()} is required.')
+   if len(value) > maximum_length:
+       raise ValueError(f'{field.replace("_", " ").capitalize()} is too long.')
+   return value
+
+
+def _valid_image_source(value):
+   if value.startswith('/static/images/'):
+       filename = value[len('/static/images/'):]
+       return bool(re.fullmatch(r'[A-Za-z0-9._-]{1,180}', filename)) and filename not in {'.', '..'}
+   try:
+       parsed = urlsplit(value)
+   except ValueError:
+       return False
+   return (
+       parsed.scheme == 'https'
+       and bool(parsed.hostname)
+       and parsed.username is None
+       and parsed.password is None
+       and not parsed.path.lower().endswith('.svg')
+   )
+
+
+def validate_products(payload):
+   if not isinstance(payload, list):
+       raise ValueError('Products must be sent as a list.')
+
+   current_products = load_products()
+   expected_ids = [product['id'] for product in current_products]
+   if len(payload) != len(expected_ids):
+       raise ValueError('The featured product list cannot add or remove products.')
+
+   normalized = []
+   seen_ids = set()
+   for product in payload:
+       if not isinstance(product, dict):
+           raise ValueError('Each product must be an object.')
+
+       product_id = product.get('id')
+       if not isinstance(product_id, str) or product_id not in expected_ids or product_id in seen_ids:
+           raise ValueError('A product identifier is invalid or duplicated.')
+       seen_ids.add(product_id)
+
+       category = _product_text(product, 'category', 60, required=True)
+       name = _product_text(product, 'name', 80, required=True)
+       description = _product_text(product, 'description', 300)
+       image = _product_text(product, 'image', 500, required=True)
+       if not _valid_image_source(image):
+           raise ValueError('Use a /static/images/ path or a secure HTTPS image URL.')
+       alt = _product_text(product, 'alt', 200, required=True)
+       price_unit = _product_text(product, 'price_unit', 40)
+       price_label = _product_text(product, 'price_label', 60)
+       order_item = _product_text(product, 'order_item', 100)
+       button_label = _product_text(product, 'button_label', 40, required=True)
+       action_url = _product_text(product, 'action_url', 500)
+       action = product.get('action')
+       price = product.get('price')
+       visible = product.get('visible')
+
+       if action not in {'cart', 'link'}:
+           raise ValueError('Choose Add to Cart or WhatsApp as the product action.')
+       if not isinstance(visible, bool):
+           raise ValueError('Product visibility must be selected.')
+       if action == 'cart':
+           if isinstance(price, bool) or not isinstance(price, int) or not 1 <= price <= 1000000:
+               raise ValueError('Cart products need a whole-number price from ₹1 to ₹1,000,000.')
+           if not order_item or action_url:
+               raise ValueError('Cart products need an order name and no external action URL.')
+       else:
+           if price is not None or not price_label or order_item:
+               raise ValueError('WhatsApp products need display text instead of a cart price.')
+           try:
+               parsed_action_url = urlsplit(action_url)
+           except ValueError:
+               parsed_action_url = None
+           if (
+               parsed_action_url is None
+               or parsed_action_url.scheme != 'https'
+               or parsed_action_url.hostname != 'wa.me'
+               or parsed_action_url.username is not None
+               or parsed_action_url.password is not None
+           ):
+               raise ValueError('WhatsApp product links must use https://wa.me/.')
+
+       normalized.append({
+           'id': product_id,
+           'category': category,
+           'name': name,
+           'description': description,
+           'image': image,
+           'alt': alt,
+           'price': price,
+           'price_unit': price_unit,
+           'price_label': price_label,
+           'order_item': order_item,
+           'action': action,
+           'button_label': button_label,
+           'action_url': action_url,
+           'visible': visible,
+       })
+
+   if seen_ids != set(expected_ids):
+       raise ValueError('The featured product list is incomplete.')
+   by_id = {product['id']: product for product in normalized}
+   return [by_id[product_id] for product_id in expected_ids]
+
+
+def _github_request(method, url, payload=None):
+   if not GITHUB_CONTENT_TOKEN:
+       raise GitHubPublishError(
+           'Publishing is not configured yet. Add GITHUB_CONTENT_TOKEN to the Render environment.',
+           status_code=503,
+       )
+
+   headers = {
+       'Accept': 'application/vnd.github+json',
+       'Authorization': f'Bearer {GITHUB_CONTENT_TOKEN}',
+       'X-GitHub-Api-Version': '2022-11-28',
+       'User-Agent': 'Lolas-Tasty-Bites-Admin',
+   }
+   body = json.dumps(payload).encode('utf-8') if payload is not None else None
+   github_request = URLRequest(url, data=body, headers=headers, method=method)
+   try:
+       with urlopen(github_request, timeout=15) as response:
+           return json.loads(response.read().decode('utf-8'))
+   except HTTPError as error:
+       if error.code in {401, 403}:
+           raise GitHubPublishError(
+               'GitHub rejected the token. Check that it is active and has repository Contents read/write permission.',
+               status_code=502,
+           ) from error
+       if error.code in {409, 422}:
+           raise GitHubPublishError(
+               'The repository changed while saving. Reload the dashboard and try again.',
+               status_code=409,
+           ) from error
+       if error.code == 404:
+           raise GitHubPublishError('The products file was not found on the configured GitHub branch.', status_code=404) from error
+       app.logger.error('GitHub content update failed with HTTP %s.', error.code)
+       raise GitHubPublishError('GitHub could not save these changes. Please try again.') from error
+   except (URLError, TimeoutError) as error:
+       app.logger.error('GitHub content update could not connect: %s', error)
+       raise GitHubPublishError('Could not reach GitHub to save changes. Please try again.') from error
+
+
+def publish_products(products):
+   if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', GITHUB_REPOSITORY):
+       raise GitHubPublishError('The GitHub repository setting is invalid.', status_code=500)
+   if not re.fullmatch(r'[A-Za-z0-9_.-]+', GITHUB_BRANCH):
+       raise GitHubPublishError('The GitHub branch setting is invalid.', status_code=500)
+
+   api_url = f'https://api.github.com/repos/{GITHUB_REPOSITORY}/contents/products.json'
+   file_url = f'{api_url}?ref={quote(GITHUB_BRANCH)}'
+   try:
+       current_file = _github_request('GET', file_url)
+   except GitHubPublishError as error:
+       if error.status_code == 404:
+           raise GitHubPublishError(
+               'Could not load the current products file from GitHub. Check repository and token access.',
+               status_code=502,
+           ) from error
+       raise
+
+   if not isinstance(current_file, dict):
+       raise GitHubPublishError('GitHub returned an invalid products file response.')
+   sha = current_file.get('sha')
+   if not isinstance(sha, str):
+       raise GitHubPublishError('GitHub did not return the current products file version.')
+
+   encoded_content = base64.b64encode(
+       (json.dumps(products, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+   ).decode('ascii')
+   result = _github_request('PUT', api_url, {
+       'message': 'Update featured products from admin dashboard',
+       'content': encoded_content,
+       'sha': sha,
+       'branch': GITHUB_BRANCH,
+   })
+   commit = result.get('commit')
+   return commit.get('html_url') if isinstance(commit, dict) else None
+
+
+def admin_required(view_function):
+   @wraps(view_function)
+   def wrapped(*args, **kwargs):
+       if not session.get('admin_logged_in'):
+           return jsonify({'error': 'Unauthorized'}), 401
+       if request.method not in {'GET', 'HEAD', 'OPTIONS'}:
+           expected_token = session.get('csrf_token')
+           supplied_token = request.headers.get('X-CSRF-Token', '')
+           if (
+               not isinstance(expected_token, str)
+               or not supplied_token
+               or not secrets.compare_digest(expected_token, supplied_token)
+           ):
+               return jsonify({'error': 'The security token is missing or expired. Sign in again.'}), 403
+       return view_function(*args, **kwargs)
+   return wrapped
 
 
 def init_db():
@@ -62,7 +297,7 @@ def init_db():
 
 @app.route('/')
 def index():
-    return render_template('index.html', site_url=SITE_URL)
+    return render_template('index.html', site_url=SITE_URL, products=load_products())
 
 
 @app.route('/robots.txt')
@@ -193,27 +428,72 @@ def create_review():
 
 @app.route('/admin')
 def admin():
-    if not session.get('admin_logged_in'):
-        return render_template('admin.html', logged_in=False)
-    return render_template('admin.html', logged_in=True)
+    response = make_response(render_template('admin.html'))
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
 @app.route('/api/admin/login', methods=['POST'])
 def admin_login():
-    payload = request.get_json(silent=True) or {}
-    password = str(payload.get('password', '')).strip()
+    if not request.is_json:
+        return jsonify({'error': 'Submit the password as JSON.'}), 400
+    payload = request.get_json()
+    if not isinstance(payload, dict) or not isinstance(payload.get('password'), str):
+        return jsonify({'error': 'Enter the admin password.'}), 400
+    password = payload['password']
 
-    if password != ADMIN_PASSWORD:
+    if not ADMIN_PASSWORD:
+        return jsonify({'error': 'Admin login is not configured.'}), 503
+    if not secrets.compare_digest(password, ADMIN_PASSWORD):
         return jsonify({'error': 'Unauthorized'}), 401
 
+    session.clear()
     session['admin_logged_in'] = True
-    return jsonify({'success': True})
+    session['csrf_token'] = secrets.token_urlsafe(32)
+    session.permanent = True
+    return jsonify({'success': True, 'csrf_token': session['csrf_token']})
+
+
+@app.route('/api/admin/session')
+def admin_session():
+    if not session.get('admin_logged_in'):
+        return jsonify({'logged_in': False})
+    return jsonify({
+        'logged_in': True,
+        'csrf_token': session.get('csrf_token'),
+    })
 
 
 @app.route('/api/admin/logout', methods=['POST'])
+@admin_required
 def admin_logout():
-    session.pop('admin_logged_in', None)
+    session.clear()
     return jsonify({'success': True})
+
+
+@app.route('/api/admin/products', methods=['GET', 'PUT'])
+@admin_required
+def admin_products():
+    if request.method == 'GET':
+        return jsonify(load_products())
+    if not request.is_json:
+        return jsonify({'error': 'Submit product changes as JSON.'}), 400
+    try:
+        products = validate_products(request.get_json())
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    try:
+        commit_url = publish_products(products)
+    except GitHubPublishError as error:
+        return jsonify({'error': str(error)}), error.status_code
+
+    result = {
+        'success': True,
+        'message': 'Changes were saved to GitHub. Render will publish them after deployment.',
+    }
+    if commit_url:
+        result['commit_url'] = commit_url
+    return jsonify(result), 202
 
 
 @app.route('/api/orders', methods=['POST'])
@@ -260,10 +540,8 @@ def create_order():
 
 
 @app.route('/api/orders', methods=['GET'])
+@admin_required
 def get_orders():
-    if not session.get('admin_logged_in'):
-        return jsonify({'error': 'Unauthorized'}), 401
-
     conn = get_db_connection()
     rows = conn.execute(
         'SELECT * FROM orders ORDER BY id DESC'
@@ -291,12 +569,14 @@ def get_orders():
 
 
 @app.route('/api/admin/orders/<int:order_id>/status', methods=['POST'])
+@admin_required
 def update_order_status(order_id):
-    if not session.get('admin_logged_in'):
-        return jsonify({'error': 'Unauthorized'}), 401
-
-    payload = request.get_json(silent=True) or {}
-    new_status = payload.get('status', '').strip()
+    if not request.is_json:
+        return jsonify({'error': 'Submit the order status as JSON.'}), 400
+    payload = request.get_json()
+    if not isinstance(payload, dict) or not isinstance(payload.get('status'), str):
+        return jsonify({'error': 'Choose an order status.'}), 400
+    new_status = payload['status'].strip()
 
     if new_status not in {'Pending', 'Confirmed', 'Packed', 'Out for Delivery', 'Delivered'}:
         return jsonify({'error': 'Invalid status value'}), 400
