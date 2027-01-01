@@ -226,6 +226,53 @@
 
     .products-editor { display: grid; gap: 16px; }
 
+    .quick-price {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(150px, 0.6fr) auto;
+      align-items: end;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 22px;
+      border: 1px solid rgba(209, 170, 98, 0.22);
+      border-radius: 14px;
+      background: rgba(53, 29, 20, 0.78);
+    }
+
+    .quick-price h3 {
+      grid-column: 1 / -1;
+      margin: 0 0 2px;
+      color: #f7eadc;
+      font: 600 1.45rem/1.1 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .quick-price-copy {
+      grid-column: 1 / -1;
+      margin: -7px 0 4px;
+      color: #c5ad98;
+      font-size: 0.86rem;
+    }
+
+    .quick-price .admin-field select,
+    .quick-price .admin-field input {
+      min-height: 46px;
+      border-radius: 8px;
+    }
+
+    .quick-price button {
+      min-height: 46px;
+      white-space: nowrap;
+    }
+
+    .quick-price-note {
+      grid-column: 1 / -1;
+      min-height: 1.4em;
+      margin: -3px 0 0;
+      color: #c5ad98;
+      font-size: 0.82rem;
+    }
+
+    .quick-price-note.error { color: #f1a89f; }
+
     .product-editor {
       padding: clamp(18px, 3vw, 26px);
       border: 1px solid rgba(120, 94, 70, 0.17);
@@ -569,6 +616,11 @@
       .dashboard-toolbar { gap: 14px; }
       .dashboard-toolbar h2 { font-size: 2.15rem; }
       .product-editor { border-radius: 12px; }
+      .quick-price { grid-template-columns: 1fr; }
+      .quick-price h3,
+      .quick-price-copy,
+      .quick-price-note { grid-column: 1; }
+      .quick-price button { width: 100%; }
     }
   </style>
 </head>
@@ -614,6 +666,20 @@
             <h2 id="productsHeading">Featured products</h2>
             <p>Change the card text, price, photo URL, order button or visibility. Photos can use an existing <code>/static/images/…</code> path or a secure public HTTPS image URL.</p>
           </div>
+          <div class="quick-price">
+            <h3>Quick price update</h3>
+            <p class="quick-price-copy">Select a chocolate, enter its new price, and save it without opening the full product editor.</p>
+            <label class="admin-field" for="quickPriceProduct">
+              <span>Chocolate</span>
+              <select id="quickPriceProduct"></select>
+            </label>
+            <label class="admin-field" for="quickPriceValue">
+              <span>New price in rupees</span>
+              <input id="quickPriceValue" type="number" min="1" max="1000000" step="1" placeholder="For example: 15" />
+            </label>
+            <button id="saveQuickPriceBtn" class="primary-btn" type="button">Save price</button>
+            <p id="quickPriceMessage" class="quick-price-note" role="status" aria-live="polite"></p>
+          </div>
           <div id="productsContainer" class="products-editor"></div>
           <div class="products-actions">
             <button id="saveProductsBtn" class="primary-btn" type="button">Save and publish products</button>
@@ -642,10 +708,15 @@
     const ordersContainer = document.getElementById('ordersContainer');
     const productsContainer = document.getElementById('productsContainer');
     const productsMessage = document.getElementById('productsMessage');
+    const quickPriceProduct = document.getElementById('quickPriceProduct');
+    const quickPriceValue = document.getElementById('quickPriceValue');
+    const quickPriceMessage = document.getElementById('quickPriceMessage');
+    const saveQuickPriceBtn = document.getElementById('saveQuickPriceBtn');
     const loginMessage = document.getElementById('loginMessage');
     const adminToast = document.getElementById('adminToast');
     const orderStatuses = ['Pending', 'Confirmed', 'Packed', 'Out for Delivery', 'Delivered'];
     let csrfToken = '';
+    let currentProducts = [];
     let refreshTimer = null;
     let toastTimer = null;
 
@@ -755,6 +826,7 @@
     }
 
     function renderProducts(products) {
+      currentProducts = products;
       productsContainer.replaceChildren();
       products.forEach(function (product) {
         const card = document.createElement('article');
@@ -843,6 +915,89 @@
         card.appendChild(fields);
         productsContainer.appendChild(card);
       });
+      renderQuickPriceOptions();
+    }
+
+    function renderQuickPriceOptions() {
+      const selectedId = quickPriceProduct.value;
+      quickPriceProduct.replaceChildren();
+      currentProducts.forEach(function (product) {
+        const option = document.createElement('option');
+        option.value = product.id;
+        option.textContent = product.name;
+        quickPriceProduct.appendChild(option);
+      });
+      if (currentProducts.some(function (product) { return product.id === selectedId; })) {
+        quickPriceProduct.value = selectedId;
+      }
+      updateQuickPriceField();
+    }
+
+    function updateQuickPriceField() {
+      const product = currentProducts.find(function (item) {
+        return item.id === quickPriceProduct.value;
+      });
+      if (!product) {
+        quickPriceValue.value = '';
+        quickPriceValue.disabled = true;
+        saveQuickPriceBtn.disabled = true;
+        quickPriceMessage.textContent = 'Select a chocolate to update its price.';
+        return;
+      }
+      const cartPrice = product.action === 'cart';
+      quickPriceValue.disabled = !cartPrice;
+      saveQuickPriceBtn.disabled = !cartPrice;
+      quickPriceValue.value = cartPrice && product.price !== null ? product.price : '';
+      quickPriceMessage.textContent = cartPrice
+        ? 'Current price: ₹' + (product.price === null ? 'not set' : product.price)
+        : 'This product uses a WhatsApp link and does not have a cart price.';
+      quickPriceMessage.classList.remove('error');
+    }
+
+    async function saveQuickPrice() {
+      const product = currentProducts.find(function (item) {
+        return item.id === quickPriceProduct.value;
+      });
+      const price = Number(quickPriceValue.value);
+      if (!product || product.action !== 'cart') {
+        quickPriceMessage.textContent = 'Select a chocolate with a cart price.';
+        quickPriceMessage.classList.add('error');
+        return;
+      }
+      if (!Number.isInteger(price) || price < 1 || price > 1000000) {
+        quickPriceMessage.textContent = 'Enter a whole-number price from ₹1 to ₹1,000,000.';
+        quickPriceMessage.classList.add('error');
+        return;
+      }
+
+      saveQuickPriceBtn.disabled = true;
+      quickPriceMessage.textContent = 'Saving price to GitHub…';
+      quickPriceMessage.classList.remove('error');
+      try {
+        const products = productValuesFromEditor();
+        const selected = products.find(function (item) { return item.id === product.id; });
+        if (!selected) throw new Error('The selected chocolate could not be found.');
+        selected.price = price;
+        const response = await adminFetch('/api/admin/products', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(products)
+        });
+        const result = await responseJson(response);
+        if (response.status === 401) {
+          returnToLogin('Your sign-in expired. Please sign in again.');
+          return;
+        }
+        if (!response.ok) throw new Error(result.error || 'Unable to save the price.');
+        quickPriceMessage.textContent = 'Price saved. Render will publish it after deployment.';
+        showNotice(product.name + ' price updated.');
+        await loadProducts();
+      } catch (error) {
+        quickPriceMessage.textContent = error.message || 'Unable to save the price.';
+        quickPriceMessage.classList.add('error');
+      } finally {
+        saveQuickPriceBtn.disabled = false;
+      }
     }
 
     async function loadProducts() {
@@ -855,6 +1010,9 @@
           returnToLogin('Your sign-in expired. Please sign in again.');
           return;
         }
+
+        quickPriceProduct.addEventListener('change', updateQuickPriceField);
+        saveQuickPriceBtn.addEventListener('click', saveQuickPrice);
         if (!response.ok) throw new Error(products.error || 'Unable to load products.');
         renderProducts(products);
         productsMessage.textContent = '';
