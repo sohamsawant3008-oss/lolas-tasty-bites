@@ -203,40 +203,28 @@
     </div>
 
     <div class="panel on" id="p1" role="tabpanel">
-      <div class="row"><span>Plain Chocolate</span><span></span><b>₹10</b></div>
-      <div class="row"><span>Paan Chocolate</span><span></span><b>₹15</b></div>
-      <div class="row"><span>Butterscotch</span><span></span><b>₹20</b></div>
-      <div class="row"><span>Dry Fruits / Oreo / Guava / Orange</span><span></span><b>₹25</b></div>
+      {% for item in catalog[0]['items'] %}
+      <div class="row"><span>{{ item.name }}</span><span></span><b>₹{{ item.price }}</b></div>
+      {% endfor %}
       <p class="note">Price per piece · Tap “+ Add” to start your order</p>
     </div>
 
     <div class="panel" id="p2" role="tabpanel">
       <div class="row h"><span>HOMEMADE BAR</span><span>WEIGHT</span><b>PRICE</b></div>
-      <div class="row"><span>Plain</span><span>100 gm</span><b>₹120</b></div>
-      <div class="row"><span>Coconut</span><span>100 gm</span><b>₹150</b></div>
-      <div class="row"><span>Oreo</span><span>100 gm</span><b>₹150</b></div>
-      <div class="row"><span>Khunafa</span><span>100 gm</span><b>₹180</b></div>
-      <div class="row"><span>Biscoff</span><span>100 gm</span><b>₹150</b></div>
-      <div class="row"><span>Dryfruit</span><span>100 gm</span><b>₹180</b></div>
-      <div class="row"><span>Peanut</span><span>100 gm</span><b>₹130</b></div>
-      <div class="row"><span>Homemade Ferrero Rocher</span><span>100 gm</span><b>₹200</b></div>
-      <div class="row"><span>Jelly</span><span>100 gm</span><b>₹140</b></div>
+      {% for item in catalog[1]['items'] if item.unit %}
+      <div class="row"><span>{{ item.name }}</span><span>{{ item.unit }}</span><b>₹{{ item.price }}</b></div>
+      {% endfor %}
       <h3>More bar flavours</h3>
-      <div class="row"><span>Paan Flavour Bar</span><span></span><b>₹120</b></div>
-      <div class="row"><span>Guava Flavour Bar</span><span></span><b>₹140</b></div>
-      <div class="row"><span>Butterscotch Bar</span><span></span><b>₹150</b></div>
+      {% for item in catalog[1]['items'] if not item.unit %}
+      <div class="row"><span>{{ item.name }}</span><span></span><b>₹{{ item.price }}</b></div>
+      {% endfor %}
     </div>
 
     <div class="panel" id="p3" role="tabpanel">
       <div class="row h"><span>VARIETY</span><span>½ KG (~40 pcs)</span><b>1 KG (~75–80 pcs)</b></div>
-      <div class="row"><span>Plain Milk</span><span>₹600</span><b>₹1200</b></div>
-      <div class="row"><span>Plain Dark</span><span>₹600</span><b>₹1200</b></div>
-      <div class="row"><span>Oreo</span><span>₹700</span><b>₹1400</b></div>
-      <div class="row"><span>Chocochips</span><span>₹625</span><b>₹1250</b></div>
-      <div class="row"><span>Butterscotch</span><span>₹800</span><b>₹1600</b></div>
-      <div class="row"><span>White Plain</span><span>₹650</span><b>₹1300</b></div>
-      <div class="row"><span>Roasted Almonds</span><span>₹600</span><b>₹1200</b></div>
-      <div class="row"><span>Mixed Nuts</span><span>₹650</span><b>₹1300</b></div>
+      {% for item in catalog[2]['items'] %}
+      <div class="row"><span>{{ item.name }}</span><span>₹{{ item.half_price }}</span><b>₹{{ item.kg_price }}</b></div>
+      {% endfor %}
     </div>
     </div>
   </details>

@@ -27,6 +27,7 @@ app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=12)
 app.config['MAX_CONTENT_LENGTH'] = 128 * 1024
 DB_PATH = Path(os.environ.get('DATABASE_PATH', str(Path(__file__).with_name('orders.db'))))
 PRODUCTS_FILE = Path(__file__).with_name('products.json')
+CATALOG_FILE = Path(__file__).with_name('catalog.json')
 ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD')
 GITHUB_CONTENT_TOKEN = os.environ.get('GITHUB_CONTENT_TOKEN')
 GITHUB_REPOSITORY = os.environ.get('GITHUB_REPOSITORY', 'sohamsawant3008-oss/lolas-tasty-bites')
@@ -52,6 +53,14 @@ def load_products():
    if not isinstance(products, list):
        raise ValueError('The products file must contain a list.')
    return products
+
+
+def load_catalog():
+   with CATALOG_FILE.open(encoding='utf-8') as catalog_file:
+       catalog = json.load(catalog_file)
+   if not isinstance(catalog, list):
+       raise ValueError('The catalog file must contain a list.')
+   return catalog
 
 
 def _product_text(product, field, maximum_length, required=False):
@@ -167,6 +176,71 @@ def validate_products(payload):
    return [by_id[product_id] for product_id in expected_ids]
 
 
+def validate_catalog(payload):
+   if not isinstance(payload, list):
+       raise ValueError('Catalog must be sent as a list.')
+   normalized = []
+   seen_categories = set()
+   seen_items = set()
+   for category in payload:
+       if not isinstance(category, dict):
+           raise ValueError('Each catalog category must be an object.')
+       category_id = category.get('id')
+       category_name = category.get('name')
+       items = category.get('items')
+       if (
+           not isinstance(category_id, str)
+           or not category_id
+           or category_id in seen_categories
+           or not isinstance(category_name, str)
+           or not category_name.strip()
+           or not isinstance(items, list)
+       ):
+           raise ValueError('A catalog category is invalid or duplicated.')
+       seen_categories.add(category_id)
+       normalized_items = []
+       for item in items:
+           if not isinstance(item, dict):
+               raise ValueError('Each catalog item must be an object.')
+           item_id = item.get('id')
+           item_name = item.get('name')
+           if (
+               not isinstance(item_id, str)
+               or not item_id
+               or item_id in seen_items
+               or not isinstance(item_name, str)
+               or not item_name.strip()
+           ):
+               raise ValueError('A catalog item is invalid or duplicated.')
+           seen_items.add(item_id)
+           normalized_item = {
+               'id': item_id,
+               'name': item_name.strip(),
+           }
+           if 'half_price' in item or 'kg_price' in item:
+               for field in ('half_price', 'kg_price'):
+                   value = item.get(field)
+                   if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 1000000:
+                       raise ValueError(f'{item_name}: {field.replace("_", " ")} must be a whole number.')
+                   normalized_item[field] = value
+           else:
+               price = item.get('price')
+               if isinstance(price, bool) or not isinstance(price, int) or not 1 <= price <= 1000000:
+                   raise ValueError(f'{item_name}: price must be a whole number.')
+               normalized_item['price'] = price
+               unit = item.get('unit', '')
+               if not isinstance(unit, str) or len(unit) > 40:
+                   raise ValueError(f'{item_name}: unit is invalid.')
+               normalized_item['unit'] = unit.strip()
+           normalized_items.append(normalized_item)
+       normalized.append({
+           'id': category_id,
+           'name': category_name.strip(),
+           'items': normalized_items,
+       })
+   return normalized
+
+
 def _github_request(method, url, payload=None):
    if not GITHUB_CONTENT_TOKEN:
        raise GitHubPublishError(
@@ -242,6 +316,38 @@ def publish_products(products):
    return commit.get('html_url') if isinstance(commit, dict) else None
 
 
+def publish_catalog(catalog):
+   if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', GITHUB_REPOSITORY):
+       raise GitHubPublishError('The GitHub repository setting is invalid.', status_code=500)
+   if not re.fullmatch(r'[A-Za-z0-9_.-]+', GITHUB_BRANCH):
+       raise GitHubPublishError('The GitHub branch setting is invalid.', status_code=500)
+   api_url = f'https://api.github.com/repos/{GITHUB_REPOSITORY}/contents/catalog.json'
+   file_url = f'{api_url}?ref={quote(GITHUB_BRANCH)}'
+   try:
+       current_file = _github_request('GET', file_url)
+   except GitHubPublishError as error:
+       if error.status_code == 404:
+           raise GitHubPublishError(
+               'Could not load the current catalog file from GitHub. Check repository and token access.',
+               status_code=502,
+           ) from error
+       raise
+   sha = current_file.get('sha') if isinstance(current_file, dict) else None
+   if not isinstance(sha, str):
+       raise GitHubPublishError('GitHub did not return the current catalog file version.')
+   encoded_content = base64.b64encode(
+       (json.dumps(catalog, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+   ).decode('ascii')
+   result = _github_request('PUT', api_url, {
+       'message': 'Update chocolate catalog prices from admin dashboard',
+       'content': encoded_content,
+       'sha': sha,
+       'branch': GITHUB_BRANCH,
+   })
+   commit = result.get('commit')
+   return commit.get('html_url') if isinstance(commit, dict) else None
+
+
 def admin_required(view_function):
    @wraps(view_function)
    def wrapped(*args, **kwargs):
@@ -297,7 +403,12 @@ def init_db():
 
 @app.route('/')
 def index():
-    return render_template('index.html', site_url=SITE_URL, products=load_products())
+    return render_template(
+        'index.html',
+        site_url=SITE_URL,
+        products=load_products(),
+        catalog=load_catalog(),
+    )
 
 
 @app.route('/robots.txt')
@@ -494,6 +605,30 @@ def admin_products():
     if commit_url:
         result['commit_url'] = commit_url
     return jsonify(result), 202
+
+
+@app.route('/api/admin/catalog', methods=['GET', 'PUT'])
+@admin_required
+def admin_catalog():
+     if request.method == 'GET':
+         return jsonify(load_catalog())
+     if not request.is_json:
+         return jsonify({'error': 'Submit catalog changes as JSON.'}), 400
+     try:
+         catalog = validate_catalog(request.get_json())
+     except ValueError as error:
+         return jsonify({'error': str(error)}), 400
+     try:
+         commit_url = publish_catalog(catalog)
+     except GitHubPublishError as error:
+         return jsonify({'error': str(error)}), error.status_code
+     result = {
+         'success': True,
+         'message': 'Catalog prices were saved to GitHub. Render will publish them after deployment.',
+     }
+     if commit_url:
+         result['commit_url'] = commit_url
+     return jsonify(result), 202
 
 
 @app.route('/api/orders', methods=['POST'])

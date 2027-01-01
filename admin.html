@@ -258,6 +258,12 @@
       border-radius: 8px;
     }
 
+    .quick-price-box-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
     .quick-price button {
       min-height: 46px;
       white-space: nowrap;
@@ -677,6 +683,16 @@
               <span>New price in rupees</span>
               <input id="quickPriceValue" type="number" min="1" max="1000000" step="1" placeholder="For example: 15" />
             </label>
+            <div id="quickPriceBoxFields" class="quick-price-box-fields hidden">
+              <label class="admin-field" for="quickPriceHalf">
+                <span>½ kg price</span>
+                <input id="quickPriceHalf" type="number" min="1" max="1000000" step="1" />
+              </label>
+              <label class="admin-field" for="quickPriceKg">
+                <span>1 kg price</span>
+                <input id="quickPriceKg" type="number" min="1" max="1000000" step="1" />
+              </label>
+            </div>
             <button id="saveQuickPriceBtn" class="primary-btn" type="button">Save price</button>
             <p id="quickPriceMessage" class="quick-price-note" role="status" aria-live="polite"></p>
           </div>
@@ -710,6 +726,9 @@
     const productsMessage = document.getElementById('productsMessage');
     const quickPriceProduct = document.getElementById('quickPriceProduct');
     const quickPriceValue = document.getElementById('quickPriceValue');
+    const quickPriceHalf = document.getElementById('quickPriceHalf');
+    const quickPriceKg = document.getElementById('quickPriceKg');
+    const quickPriceBoxFields = document.getElementById('quickPriceBoxFields');
     const quickPriceMessage = document.getElementById('quickPriceMessage');
     const saveQuickPriceBtn = document.getElementById('saveQuickPriceBtn');
     const loginMessage = document.getElementById('loginMessage');
@@ -717,6 +736,7 @@
     const orderStatuses = ['Pending', 'Confirmed', 'Packed', 'Out for Delivery', 'Delivered'];
     let csrfToken = '';
     let currentProducts = [];
+    let currentCatalog = [];
     let refreshTimer = null;
     let toastTimer = null;
 
@@ -758,6 +778,7 @@
       loginBox.classList.add('hidden');
       dashboardSection.classList.remove('hidden');
       loadProducts();
+      loadCatalog();
       loadOrders();
       if (refreshTimer === null) {
         refreshTimer = window.setInterval(loadOrders, 5000);
@@ -921,21 +942,32 @@
     function renderQuickPriceOptions() {
       const selectedId = quickPriceProduct.value;
       quickPriceProduct.replaceChildren();
-      currentProducts.forEach(function (product) {
-        const option = document.createElement('option');
-        option.value = product.id;
-        option.textContent = product.name;
-        quickPriceProduct.appendChild(option);
+      currentCatalog.forEach(function (category) {
+        const group = document.createElement('optgroup');
+        group.label = category.name;
+        category.items.forEach(function (item) {
+          const option = document.createElement('option');
+          option.value = item.id;
+          option.textContent = item.name;
+          group.appendChild(option);
+        });
+        quickPriceProduct.appendChild(group);
       });
-      if (currentProducts.some(function (product) { return product.id === selectedId; })) {
+      if (currentCatalog.some(function (category) {
+        return category.items.some(function (item) { return item.id === selectedId; });
+      })) {
         quickPriceProduct.value = selectedId;
       }
       updateQuickPriceField();
     }
 
     function updateQuickPriceField() {
-      const product = currentProducts.find(function (item) {
-        return item.id === quickPriceProduct.value;
+      let product = null;
+      currentCatalog.forEach(function (category) {
+        const item = category.items.find(function (catalogItem) {
+          return catalogItem.id === quickPriceProduct.value;
+        });
+        if (item) product = item;
       });
       if (!product) {
         quickPriceValue.value = '';
@@ -944,27 +976,47 @@
         quickPriceMessage.textContent = 'Select a chocolate to update its price.';
         return;
       }
-      const cartPrice = product.action === 'cart';
-      quickPriceValue.disabled = !cartPrice;
-      saveQuickPriceBtn.disabled = !cartPrice;
-      quickPriceValue.value = cartPrice && product.price !== null ? product.price : '';
-      quickPriceMessage.textContent = cartPrice
-        ? 'Current price: ₹' + (product.price === null ? 'not set' : product.price)
-        : 'This product uses a WhatsApp link and does not have a cart price.';
+      const boxPrice = Object.prototype.hasOwnProperty.call(product, 'half_price');
+      quickPriceValue.classList.toggle('hidden', boxPrice);
+      quickPriceValue.closest('.admin-field').classList.toggle('hidden', boxPrice);
+      quickPriceBoxFields.classList.toggle('hidden', !boxPrice);
+      quickPriceValue.disabled = boxPrice;
+      quickPriceHalf.disabled = !boxPrice;
+      quickPriceKg.disabled = !boxPrice;
+      saveQuickPriceBtn.disabled = false;
+      if (boxPrice) {
+        quickPriceHalf.value = product.half_price;
+        quickPriceKg.value = product.kg_price;
+        quickPriceMessage.textContent = 'Current prices: ½ kg ₹' + product.half_price + ' · 1 kg ₹' + product.kg_price;
+      } else {
+        quickPriceValue.value = product.price;
+        quickPriceMessage.textContent = 'Current price: ₹' + product.price;
+      }
       quickPriceMessage.classList.remove('error');
     }
 
     async function saveQuickPrice() {
-      const product = currentProducts.find(function (item) {
-        return item.id === quickPriceProduct.value;
+      let product = null;
+      currentCatalog.forEach(function (category) {
+        const item = category.items.find(function (catalogItem) {
+          return catalogItem.id === quickPriceProduct.value;
+        });
+        if (item) product = item;
       });
+      const boxPrice = product && Object.prototype.hasOwnProperty.call(product, 'half_price');
       const price = Number(quickPriceValue.value);
-      if (!product || product.action !== 'cart') {
-        quickPriceMessage.textContent = 'Select a chocolate with a cart price.';
+      const halfPrice = Number(quickPriceHalf.value);
+      const kgPrice = Number(quickPriceKg.value);
+      if (!product) {
+        quickPriceMessage.textContent = 'Select a chocolate from the dropdown.';
         quickPriceMessage.classList.add('error');
         return;
       }
-      if (!Number.isInteger(price) || price < 1 || price > 1000000) {
+      const validSingle = !boxPrice && Number.isInteger(price) && price >= 1 && price <= 1000000;
+      const validBox = boxPrice
+        && Number.isInteger(halfPrice) && halfPrice >= 1 && halfPrice <= 1000000
+        && Number.isInteger(kgPrice) && kgPrice >= 1 && kgPrice <= 1000000;
+      if (!validSingle && !validBox) {
         quickPriceMessage.textContent = 'Enter a whole-number price from ₹1 to ₹1,000,000.';
         quickPriceMessage.classList.add('error');
         return;
@@ -974,14 +1026,25 @@
       quickPriceMessage.textContent = 'Saving price to GitHub…';
       quickPriceMessage.classList.remove('error');
       try {
-        const products = productValuesFromEditor();
-        const selected = products.find(function (item) { return item.id === product.id; });
+        const catalog = JSON.parse(JSON.stringify(currentCatalog));
+        let selected = null;
+        catalog.forEach(function (category) {
+          const item = category.items.find(function (catalogItem) {
+            return catalogItem.id === product.id;
+          });
+          if (item) selected = item;
+        });
         if (!selected) throw new Error('The selected chocolate could not be found.');
-        selected.price = price;
-        const response = await adminFetch('/api/admin/products', {
+        if (boxPrice) {
+          selected.half_price = halfPrice;
+          selected.kg_price = kgPrice;
+        } else {
+          selected.price = price;
+        }
+        const response = await adminFetch('/api/admin/catalog', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(products)
+          body: JSON.stringify(catalog)
         });
         const result = await responseJson(response);
         if (response.status === 401) {
@@ -991,7 +1054,7 @@
         if (!response.ok) throw new Error(result.error || 'Unable to save the price.');
         quickPriceMessage.textContent = 'Price saved. Render will publish it after deployment.';
         showNotice(product.name + ' price updated.');
-        await loadProducts();
+        await loadCatalog();
       } catch (error) {
         quickPriceMessage.textContent = error.message || 'Unable to save the price.';
         quickPriceMessage.classList.add('error');
@@ -1011,8 +1074,6 @@
           return;
         }
 
-        quickPriceProduct.addEventListener('change', updateQuickPriceField);
-        saveQuickPriceBtn.addEventListener('click', saveQuickPrice);
         if (!response.ok) throw new Error(products.error || 'Unable to load products.');
         renderProducts(products);
         productsMessage.textContent = '';
@@ -1021,6 +1082,26 @@
         productsMessage.classList.add('error');
       }
     }
+
+    async function loadCatalog() {
+      try {
+        const response = await adminFetch('/api/admin/catalog');
+        const catalog = await responseJson(response);
+        if (response.status === 401) {
+          returnToLogin('Your sign-in expired. Please sign in again.');
+          return;
+        }
+        if (!response.ok) throw new Error(catalog.error || 'Unable to load the chocolate catalog.');
+        currentCatalog = catalog;
+        renderQuickPriceOptions();
+      } catch (error) {
+        quickPriceMessage.textContent = error.message || 'Unable to load the chocolate catalog.';
+        quickPriceMessage.classList.add('error');
+      }
+    }
+
+    quickPriceProduct.addEventListener('change', updateQuickPriceField);
+    saveQuickPriceBtn.addEventListener('click', saveQuickPrice);
 
     function productValuesFromEditor() {
       return Array.from(productsContainer.querySelectorAll('.product-editor')).map(function (card) {
