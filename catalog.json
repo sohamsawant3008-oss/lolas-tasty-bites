@@ -3,42 +3,162 @@
     "id": "chocolate-bites",
     "name": "Chocolate Bites",
     "items": [
-      {"id": "plain-chocolate-bite", "name": "Plain Chocolate", "price": 10},
-      {"id": "paan-chocolate-bite", "name": "Paan Chocolate", "price": 15},
-      {"id": "butterscotch-bite", "name": "Butterscotch", "price": 20},
-      {"id": "special-bites", "name": "Dry Fruits / Oreo / Guava / Orange", "price": 25}
+      {
+        "id": "plain-chocolate-bite",
+        "name": "Plain Chocolate",
+        "price": 10,
+        "unit": ""
+      },
+      {
+        "id": "paan-chocolate-bite",
+        "name": "Paan Chocolate",
+        "price": 15,
+        "unit": ""
+      },
+      {
+        "id": "butterscotch-bite",
+        "name": "Butterscotch",
+        "price": 20,
+        "unit": ""
+      },
+      {
+        "id": "special-bites",
+        "name": "Dry Fruits / Oreo / Guava / Orange",
+        "price": 25,
+        "unit": ""
+      }
     ]
   },
   {
     "id": "chocolate-bars",
     "name": "Chocolate Bars",
     "items": [
-      {"id": "plain-bar", "name": "Plain", "unit": "100 gm", "price": 120},
-      {"id": "coconut-bar", "name": "Coconut", "unit": "100 gm", "price": 150},
-      {"id": "oreo-bar", "name": "Oreo", "unit": "100 gm", "price": 150},
-      {"id": "khunafa-bar", "name": "Khunafa", "unit": "100 gm", "price": 180},
-      {"id": "biscoff-bar", "name": "Biscoff", "unit": "100 gm", "price": 150},
-      {"id": "dryfruit-bar", "name": "Dryfruit", "unit": "100 gm", "price": 180},
-      {"id": "peanut-bar", "name": "Peanut", "unit": "100 gm", "price": 130},
-      {"id": "ferrero-rocher-bar", "name": "Homemade Ferrero Rocher", "unit": "100 gm", "price": 200},
-      {"id": "jelly-bar", "name": "Jelly", "unit": "100 gm", "price": 140},
-      {"id": "paan-flavour-bar", "name": "Paan Flavour Bar", "unit": "", "price": 120},
-      {"id": "guava-flavour-bar", "name": "Guava Flavour Bar", "unit": "", "price": 140},
-      {"id": "butterscotch-bar", "name": "Butterscotch Bar", "unit": "", "price": 150}
+      {
+        "id": "plain-bar",
+        "name": "Plain",
+        "price": 120,
+        "unit": "100 gm"
+      },
+      {
+        "id": "coconut-bar",
+        "name": "Coconut",
+        "price": 150,
+        "unit": "100 gm"
+      },
+      {
+        "id": "oreo-bar",
+        "name": "Oreo",
+        "price": 150,
+        "unit": "100 gm"
+      },
+      {
+        "id": "khunafa-bar",
+        "name": "Khunafa",
+        "price": 180,
+        "unit": "100 gm"
+      },
+      {
+        "id": "biscoff-bar",
+        "name": "Biscoff",
+        "price": 150,
+        "unit": "100 gm"
+      },
+      {
+        "id": "dryfruit-bar",
+        "name": "Dryfruit",
+        "price": 180,
+        "unit": "100 gm"
+      },
+      {
+        "id": "peanut-bar",
+        "name": "Peanut",
+        "price": 130,
+        "unit": "100 gm"
+      },
+      {
+        "id": "ferrero-rocher-bar",
+        "name": "Homemade Ferrero Rocher",
+        "price": 200,
+        "unit": "100 gm"
+      },
+      {
+        "id": "jelly-bar",
+        "name": "Jelly",
+        "price": 140,
+        "unit": "100 gm"
+      },
+      {
+        "id": "paan-flavour-bar",
+        "name": "Paan Flavour Bar",
+        "price": 120,
+        "unit": ""
+      },
+      {
+        "id": "guava-flavour-bar",
+        "name": "Guava Flavour Bar",
+        "price": 140,
+        "unit": ""
+      },
+      {
+        "id": "butterscotch-bar",
+        "name": "Butterscotch Bar",
+        "price": 150,
+        "unit": ""
+      }
     ]
   },
   {
     "id": "boxes-by-weight",
     "name": "Boxes by Weight",
     "items": [
-      {"id": "plain-milk-box", "name": "Plain Milk", "half_price": 600, "kg_price": 1200},
-      {"id": "plain-dark-box", "name": "Plain Dark", "half_price": 600, "kg_price": 1200},
-      {"id": "oreo-box", "name": "Oreo", "half_price": 700, "kg_price": 1400},
-      {"id": "chocochips-box", "name": "Chocochips", "half_price": 625, "kg_price": 1250},
-      {"id": "butterscotch-box", "name": "Butterscotch", "half_price": 800, "kg_price": 1600},
-      {"id": "white-plain-box", "name": "White Plain", "half_price": 650, "kg_price": 1300},
-      {"id": "roasted-almonds-box", "name": "Roasted Almonds", "half_price": 600, "kg_price": 1200},
-      {"id": "mixed-nuts-box", "name": "Mixed Nuts", "half_price": 650, "kg_price": 1300}
+      {
+        "id": "plain-milk-box",
+        "name": "Plain Milk",
+        "half_price": 600,
+        "kg_price": 1200
+      },
+      {
+        "id": "plain-dark-box",
+        "name": "Plain Dark",
+        "half_price": 600,
+        "kg_price": 1200
+      },
+      {
+        "id": "oreo-box",
+        "name": "Oreo",
+        "half_price": 700,
+        "kg_price": 1400
+      },
+      {
+        "id": "chocochips-box",
+        "name": "Chocochips",
+        "half_price": 625,
+        "kg_price": 1250
+      },
+      {
+        "id": "butterscotch-box",
+        "name": "Butterscotch",
+        "half_price": 800,
+        "kg_price": 1600
+      },
+      {
+        "id": "white-plain-box",
+        "name": "White Plain",
+        "half_price": 650,
+        "kg_price": 1300
+      },
+      {
+        "id": "roasted-almonds-box",
+        "name": "Roasted Almonds",
+        "half_price": 600,
+        "kg_price": 1200
+      },
+      {
+        "id": "mixed-nuts-box",
+        "name": "Mixed Nuts",
+        "half_price": 650,
+        "kg_price": 1300
+      }
     ]
   }
 ]
